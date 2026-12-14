@@ -141,7 +141,7 @@ async def _summary(org_id: str, children: list[dict]) -> list[dict]:
         balances = {}
     result = []
     for c in children:
-        primary = next((x for x in c.get('contacts', []) if x.get('primary')), (c.get('contacts') or [{}])[0])
+        primary = next((x for x in (c.get('contacts') or []) if x.get('primary')), (c.get('contacts') or [{}])[0])
         result.append({**{k: c.get(k) for k in ['id', 'name', 'initials', 'age_label', 'status', 'concerns', 'school', 'created_at']},
                        'status': c.get('status', 'active'), 'primary_contact': {'name': primary.get('name', ''), 'phone': primary.get('phone', '')},
                        'guardian_count': len(c.get('guardian_ids', [])), 'therapists': [staff[s] for s in c.get('staff_ids', []) if s in staff],
@@ -161,7 +161,7 @@ async def list_children(status: Literal['active', 'archived', 'all'] = 'active',
     if q:
         needle = q.lower()
         children = [c for c in children if needle in c['name'].lower()
-                    or any(needle in (x.get('name', '') + ' ' + x.get('phone', '') + ' ' + x.get('email', '')).lower() for x in c.get('contacts', []))]
+                    or any(needle in (x.get('name', '') + ' ' + x.get('phone', '') + ' ' + x.get('email', '')).lower() for x in (c.get('contacts') or []))]
     await audit(p, 'children:read', 'children-list')
     return {'items': await _summary(p['org_id'], children), 'counts': {
         'active': await db.children.count_documents({'org_id': p['org_id'], 'status': {'$ne': 'archived'}}),
@@ -173,6 +173,9 @@ async def child_detail(child_id: str, p=Depends(principal)):
     await _require(p, 'children:read')
     child = await _child(p, child_id)
     record = {k: child.get(k) for k in CHILD_FIELDS}
+    # Older or seeded records may lack these lists; the page maps over them, so never send null.
+    for key in ('contacts', 'concerns', 'guardian_ids', 'staff_ids'):
+        record[key] = record.get(key) or []
     record['status'] = child.get('status', 'active')
     record['guardians'] = await _people(p['org_id'], child.get('guardian_ids', []))
     record['therapists'] = await _people(p['org_id'], child.get('staff_ids', []))

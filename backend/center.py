@@ -127,7 +127,7 @@ async def family_emails(org_id: str, child: dict) -> list[str]:
     if child.get('guardian_ids'):
         guardians = await db.users.find({'org_id': org_id, 'id': {'$in': child['guardian_ids']}, 'active': True}, {'_id': 0, 'email': 1}).to_list(10)
         emails += [g['email'] for g in guardians if g.get('email')]
-    emails += [c['email'] for c in child.get('contacts', []) if c.get('email')]
+    emails += [c['email'] for c in (child.get('contacts') or []) if c.get('email')]
     return list(dict.fromkeys(e.lower() for e in emails))
 
 

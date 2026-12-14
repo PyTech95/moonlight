@@ -190,7 +190,7 @@ const ParentAccess = ({ child, reload, allowed }) => {
     <section className="tm-card" data-testid="parent-access">
       <h3>Parent app & portal access</h3>
       <div className="kid-people">
-        {child.guardians.map((g) => (
+        {(child.guardians || []).map((g) => (
           <div className="kid-person" key={g.id}>
             <div>
               <strong>{g.display_name}</strong>
@@ -211,7 +211,7 @@ const ParentAccess = ({ child, reload, allowed }) => {
             )}
           </div>
         ))}
-        {child.invitations.map((i) => (
+        {(child.invitations || []).map((i) => (
           <div className="kid-person" key={i.id}>
             <div>
               <strong>{i.display_name}</strong>
@@ -227,7 +227,7 @@ const ParentAccess = ({ child, reload, allowed }) => {
             )}
           </div>
         ))}
-        {!child.guardians.length && !child.invitations.length && <p className="ops-muted">No parent has app access yet.</p>}
+        {!child.guardians?.length && !child.invitations?.length && <p className="ops-muted">No parent has app access yet.</p>}
       </div>
       {allowed && child.status !== 'archived' && (
         <form className="tm-form" onSubmit={invite} style={{ marginTop: 12 }}>
@@ -284,7 +284,7 @@ const Therapists = ({ child, reload, allowed }) => {
     <section className="tm-card" data-testid="child-therapists">
       <h3>Therapists</h3>
       <div className="kid-people">
-        {child.therapists.map((t) => (
+        {(child.therapists || []).map((t) => (
           <div className="kid-person" key={t.id}>
             <strong>{t.display_name}</strong>
             {allowed && (
@@ -295,7 +295,7 @@ const Therapists = ({ child, reload, allowed }) => {
             )}
           </div>
         ))}
-        {!child.therapists.length && <p className="ops-muted">No therapist assigned. Booking a session assigns one automatically.</p>}
+        {!child.therapists?.length && <p className="ops-muted">No therapist assigned. Booking a session assigns one automatically.</p>}
       </div>
       {allowed && options.length > 0 && (
         <div className="tm-row" style={{ marginTop: 10 }}>
@@ -366,7 +366,7 @@ const ChildDetail = ({ id, onBack, access, services, base }) => {
           <section className="tm-card">
             <h3>Family contacts</h3>
             <div className="kid-people">
-              {child.contacts.map((c, i) => (
+              {(child.contacts || []).map((c, i) => (
                 <div className="kid-person" key={i}>
                   <div>
                     <strong>
@@ -392,7 +392,7 @@ const ChildDetail = ({ id, onBack, access, services, base }) => {
             {(child.concerns?.length > 0 || child.communication || child.home_address || child.admin_notes) && <h4>Details</h4>}
             {child.concerns?.length > 0 && (
               <p>
-                {child.concerns.map((c) => (
+                {(child.concerns || []).map((c) => (
                   <span className="ops-chip" key={c}>
                     {c}
                   </span>
