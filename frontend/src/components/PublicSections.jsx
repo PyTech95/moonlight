@@ -212,27 +212,32 @@ export const GettingStarted = () => {
   );
 };
 
+// forceMount keeps closed answers in the page HTML (hidden), so Google and the saved pages include them.
 export const FAQList = ({ faqs, prefix = 'faq' }) => (
   <Accordion type="single" collapsible className="faq-list">
     {faqs.map(({ q, a }, i) => (
       <AccordionItem key={q + i} value={`${prefix}-${i}`}>
         <AccordionTrigger data-testid={`${prefix}-question-${i}`}>{q}</AccordionTrigger>
-        <AccordionContent data-testid={`${prefix}-answer-${i}`}>{a}</AccordionContent>
+        <AccordionContent forceMount data-testid={`${prefix}-answer-${i}`}>
+          {a}
+        </AccordionContent>
       </AccordionItem>
     ))}
   </Accordion>
 );
 
-export const FAQSection = ({ faqs: override, title }) => {
+// asPage: the FAQs page itself, where this heading is the page's one H1.
+export const FAQSection = ({ faqs: override, title, asPage = false }) => {
   const { t, faqs } = useContent();
+  const Heading = asPage ? 'h1' : 'h2';
   return (
     <section className="section-pad">
       <div className="container faq-grid">
         <div>
           <span className="eyebrow">{t('faq.eyebrow')}</span>
-          <h2 className="section-title" data-testid="faq-title">
+          <Heading className="section-title" data-testid="faq-title">
             {title || t('faq.title')}
-          </h2>
+          </Heading>
           <p>
             <Lines text={t('faq.text')} />
           </p>

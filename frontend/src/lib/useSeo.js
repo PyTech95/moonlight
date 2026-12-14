@@ -7,6 +7,12 @@ import { imageUrl } from './cms';
 export const SITE_URL = (process.env.REACT_APP_SITE_URL || (typeof window !== 'undefined' ? window.location.origin : '')).replace(/\/$/, '');
 const absolute = (url) => (!url ? '' : /^https?:\/\//.test(url) ? url : SITE_URL + (url.startsWith('/') ? url : `/${url}`));
 
+// Google shows about 60 characters of a title. Use the first option that fits; otherwise the shortest one.
+export const fitTitle = (...options) => {
+  const list = options.filter(Boolean);
+  return list.find((o) => o.length <= 62) || list.reduce((a, b) => (b.length < a.length ? b : a), list[0] || '');
+};
+
 function upsert(selector, create) {
   let el = document.head.querySelector(selector);
   if (!el) {

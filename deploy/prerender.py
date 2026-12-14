@@ -12,6 +12,7 @@ Needs: pip install playwright && python -m playwright install --with-deps chromi
 Exit code 0 = all pages written. Existing files are only replaced after a page renders successfully.
 """
 import argparse
+import re
 import json
 import os
 import sys
@@ -98,6 +99,18 @@ def main():
                 written += 1
             except Exception as exc:  # keep going; report at the end
                 failed.append(f'{path}: {exc}')
+        # The page the web server returns (with status 404) for addresses that do not exist.
+        try:
+            page.goto(site + '/page-not-found', wait_until='networkidle', timeout=args.timeout * 1000)
+            page.wait_for_function('window.__CONTENT_READY__ === true', timeout=args.timeout * 1000)
+            page.wait_for_selector('[data-testid="not-found-title"]', timeout=args.timeout * 1000)
+            html = page.evaluate(CLEANUP_JS)
+            if public != site:
+                html = html.replace(site, public)
+            html = re.sub(r'<link rel="canonical"[^>]*>', '', html)
+            atomic_write(build / '404.html', html)
+        except Exception as exc:
+            failed.append(f'404 page: {exc}')
         browser.close()
 
     today = date.today().isoformat()

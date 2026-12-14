@@ -5,16 +5,30 @@ import { Button } from '../components/ui/button';
 import { api, errorText } from '../lib/api';
 import { useOrganization } from '../lib/context';
 import { useContent, Lines } from '../lib/cms';
-import { useSeo } from '../lib/useSeo';
+import { useSeo, siteGraph, breadcrumbLd } from '../lib/useSeo';
 import { EXTRA_INTERESTS } from '../components/BookingModal';
 
 export default function Assessment() {
   const { organization } = useOrganization();
-  const { t, therapies } = useContent();
+  const content = useContent();
+  const { t, therapies } = content;
   const [params] = useSearchParams();
   const isDemo = organization?.app_mode === 'demo';
   const interests = [...therapies.map((s) => s.title), ...EXTRA_INTERESTS];
-  useSeo({ title: t('seo.book.title'), description: t('seo.book.description'), path: '/book-assessment' });
+  useSeo({
+    title: t('seo.book.title'),
+    description: t('seo.book.description'),
+    path: '/book-assessment',
+    jsonLd: siteGraph(content, {
+      org: organization,
+      extra: [
+        breadcrumbLd([
+          { name: 'Home', path: '/' },
+          { name: 'Book an assessment', path: '/book-assessment' },
+        ]),
+      ],
+    }),
+  });
   const [form, setForm] = useState({
     guardian_name: '',
     phone: '+91 ',

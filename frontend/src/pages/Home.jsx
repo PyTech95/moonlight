@@ -43,11 +43,19 @@ export default function Home() {
       ? [defaultHero]
       : HERO_IMAGES;
   const [slide, setSlide] = useState(0);
+  // Only the first hero photo loads with the page (it is the largest thing on a phone screen); the other
+  // slides are added a few seconds later so they don't compete with it for bandwidth.
+  const [allSlides, setAllSlides] = useState(false);
   useEffect(() => {
     if (heroImages.length < 2) return;
+    const start = setTimeout(() => setAllSlides(true), 3500);
+    return () => clearTimeout(start);
+  }, [heroImages.length]);
+  useEffect(() => {
+    if (!allSlides || heroImages.length < 2) return;
     const timer = setInterval(() => setSlide((s) => (s + 1) % heroImages.length), 5000);
     return () => clearInterval(timer);
-  }, [heroImages.length]);
+  }, [allSlides, heroImages.length]);
   useSeo({
     title: t('seo.home.title'),
     description: t('seo.home.description'),
@@ -67,13 +75,14 @@ export default function Home() {
     <>
       <section className="hero">
         <div className="hero-slides">
-          {heroImages.map((src, i) => (
+          {(allSlides ? heroImages : heroImages.slice(0, 1)).map((src, i) => (
             <img
               key={src + i}
               className={`hero-image ${i === slide ? 'active' : ''}`}
               src={src}
-              alt={t('home.hero.image_alt')}
-              fetchPriority={i === 0 ? 'high' : undefined}
+              alt={i === 0 ? t('home.hero.image_alt') : ''}
+              fetchPriority={i === 0 ? 'high' : 'low'}
+              decoding={i === 0 ? 'sync' : 'async'}
             />
           ))}
         </div>

@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowUpRight, Check, ArrowLeft, MapPin, CircleHelp, Clock } from 'lucide-react';
 import { useOrganization } from '../lib/context';
 import { useContent, Lines, imageUrl } from '../lib/cms';
-import { useSeo, siteGraph, breadcrumbLd } from '../lib/useSeo';
+import { useSeo, siteGraph, breadcrumbLd, fitTitle } from '../lib/useSeo';
 import { SportsGrid, FinalCTA, FAQSection, Reveal } from '../components/PublicSections';
 import { NotFound } from './Information';
 
@@ -40,7 +40,11 @@ const SportPage = ({ sport }) => {
   const Icon = sport.Icon;
   const path = `/sports/${sport.slug}`;
   useSeo({
-    title: `${sport.title} for Children in Gurugram | ${t('global.name')}`,
+    title: fitTitle(
+      `${sport.title} for Children in Gurugram | ${t('global.name')}`,
+      `${sport.title} for Children in Gurugram | Moonlight`,
+      `${sport.title} for Kids in Gurugram | Moonlight`,
+    ),
     description: `${sport.title} at ${t('global.name')}, ${t('global.location_short')}. ${sport.intro}`.slice(0, 158),
     path,
     image: sport.image ? imageUrl(sport.image) : undefined,

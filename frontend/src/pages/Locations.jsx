@@ -5,7 +5,7 @@ import { Reveal, SectionHeading, FinalCTA, FAQList } from '../components/PublicS
 import { NotFound } from './Information';
 import { useContent, Lines } from '../lib/cms';
 import { useOrganization } from '../lib/context';
-import { useSeo, siteGraph, breadcrumbLd, faqLd, SITE_URL } from '../lib/useSeo';
+import { useSeo, siteGraph, breadcrumbLd, faqLd, SITE_URL, fitTitle } from '../lib/useSeo';
 
 const EASE = [0.22, 1, 0.36, 1];
 const kmLabel = (area) => (area.home ? 'Our center' : area.km !== '' && area.km != null ? `≈ ${area.km} km from our center` : '');
@@ -156,7 +156,12 @@ function Zone({ zone }) {
     { q: 'How do we get started?', a: `Book an assessment online${org?.phone ? ` or call ${org.phone}` : ''}. The team will call you back to understand your child’s needs and plan the next step.` },
   ];
   useSeo({
-    title: `Child Therapy & Home Tutors in ${zone.name}, Gurugram | ${t('global.name')}`,
+    title: fitTitle(
+      `Child Therapy & Home Tutors in ${zone.name}, Gurugram | ${t('global.name')}`,
+      `Child Therapy & Home Tutors in ${zone.name} | Moonlight`,
+      `Child Therapy in ${zone.name}, Gurugram | Moonlight`,
+      `Child Therapy in ${zone.name} | Moonlight`,
+    ),
     description: `Speech, occupational and sensory therapy plus home tutors for families in ${zone.name}: ${inZone.slice(0, 8).map((a) => a.name).join(', ')}. ≈ ${zone.range} from our Sector 37C center.`.slice(0, 160),
     path,
     jsonLd: siteGraph(content, {
@@ -269,7 +274,11 @@ function Area({ area }) {
     { q: 'How do we get started?', a: `Book an assessment online${org?.phone ? ` or call ${org.phone}` : ''}. We’ll understand your child’s needs and plan supportive next steps together — there’s no obligation.` },
   ];
   useSeo({
-    title: `Child Therapy in ${area.name}, Gurugram | ${t('global.name')}`,
+    title: fitTitle(
+      `Child Therapy in ${area.name}, Gurugram | ${t('global.name')}`,
+      `Child Therapy in ${area.name}, Gurugram | Moonlight`,
+      `Child Therapy in ${area.name} | Moonlight`,
+    ),
     description: `Speech, occupational, ABA and sensory therapy plus home tutors for children near ${area.name}, Gurugram. ${area.blurb}`.slice(0, 160),
     path,
     jsonLd: siteGraph(content, {
@@ -430,7 +439,11 @@ function TherapyArea({ area, therapy }) {
     { q: 'What ages do you support?', a: `We work with children across the early years and school age. ${therapy.audience}` },
   ];
   useSeo({
-    title: `${therapy.title} in ${area.name}, Gurugram | ${t('global.name')}`,
+    title: fitTitle(
+      `${therapy.title} in ${area.name}, Gurugram | ${t('global.name')}`,
+      `${therapy.title} in ${area.name}, Gurugram | Moonlight`,
+      `${therapy.title} in ${area.name} | Moonlight`,
+    ),
     description: `${therapy.title} for children near ${area.name}, Gurugram, at our Sector 37C center. ${therapy.short}`.slice(0, 160),
     path,
     robots: indexable ? 'index, follow, max-image-preview:large' : 'noindex, follow',

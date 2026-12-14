@@ -127,8 +127,8 @@ export default function GoogleReviews() {
             <div className="reviews-empty" data-testid="reviews-empty">
               <Quote size={26} />
               <p>
-                Our Google reviews will appear here shortly. In the meantime, you can read them directly on our Google
-                profile.
+                Families share their experience of Moonlight Neurocare on our Google profile. Read what they say, or add
+                your own review.
               </p>
               <a
                 className="button outlined"

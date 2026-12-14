@@ -17,7 +17,7 @@ const FaqPage = () => {
   });
   return (
     <>
-      <FAQSection />
+      <FAQSection asPage />
       <FinalCTA />
     </>
   );
@@ -121,7 +121,13 @@ const PolicyPage = ({ id }) => {
   const { t, list } = content;
   const title = t(`policy.${id}.title`);
   const paragraphs = list(`policy.${id}.paragraphs`);
-  useSeo({ title: `${title} | ${t('global.name')}`, description: (paragraphs[0] || '').slice(0, 155), path: `/policies/${id}` });
+  const { organization: org } = useOrganization();
+  useSeo({
+    title: `${title} | ${t('global.name')}`,
+    description: (paragraphs[0] || '').slice(0, 155),
+    path: `/policies/${id}`,
+    jsonLd: siteGraph(content, { org, extra: [breadcrumbLd([{ name: 'Home', path: '/' }, { name: title, path: `/policies/${id}` }])] }),
+  });
   return (
     <section className="container section-pad policy-page">
       <span className="eyebrow">TRUST & TRANSPARENCY</span>

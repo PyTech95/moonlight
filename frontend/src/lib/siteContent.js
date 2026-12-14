@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { services, sports as SPORT_DEFAULTS, faqs as FAQ_DEFAULTS, HERO, DIRECTOR_PHOTO, CENTER_IMAGES, SPORTS_HERO, TEAM_DEFAULTS, DIRECTOR_QUALS, LOGO } from './content';
 import { DEFAULT_AREAS, ZONES } from './areas';
+import { THERAPY_DETAILS } from './therapyDetails';
 
 export const ICONS = {
   MessageCircle, Hand, Sprout, Shapes, PersonStanding, Activity, BookOpen, Music, Footprints, Mountain, Sparkles,
@@ -20,10 +21,16 @@ export const COLORS = ['sage', 'peach', 'lavender', 'yellow'];
 
 export const DEFAULT_THERAPIES = services.map(({ icon, ...rest }) => ({
   ...rest,
+  asks: [],
+  session: '',
+  faqs: [],
+  ...(THERAPY_DETAILS[rest.slug] || {}),
   icon: iconName(icon),
   seo_title: '',
   seo_description: '',
 }));
+// Fields added after launch: a therapy list the admin already saved gets their default text until it is edited.
+export const THERAPY_NEW_FIELDS = ['asks', 'session', 'faqs'];
 export const DEFAULT_SPORTS = SPORT_DEFAULTS.map(({ icon, schedule, ...rest }) => ({
   ...rest,
   icon: iconName(icon),
@@ -273,7 +280,7 @@ export const PAGES = [
           f('home.visit.button', 'Button', 'text', 'Plan your visit'),
         ],
       },
-      seo('home', 'Child Therapy Center in Gurugram | Speech, OT & Autism Support – Moonlight Neurocare', 'Moonlight Neurocare, Sector 37C Gurugram: speech, occupational, ABA, sensory integration and play therapy for children, plus home tutors. Book an assessment.'),
+      seo('home', 'Child Therapy Center Gurugram | Speech, OT & Autism – Moonlight', 'Moonlight Neurocare, Sector 37C Gurugram: speech, occupational, ABA, sensory integration and play therapy for children, plus home tutors. Book an assessment.'),
     ],
   },
   {
@@ -401,7 +408,7 @@ export const PAGES = [
           f('therapy.fees_text', 'Fees text', 'text', 'Shared by the team after your first conversation. An enquiry does not reserve a slot.'),
         ],
       },
-      seo('therapies', 'Child Therapies in Gurugram | Speech, OT, ABA & Sensory – Moonlight', 'Speech, occupational, ABA, sensory integration, yoga, neurodevelopmental, remedial and music & play therapy for children at Moonlight Neurocare, Sector 37C Gurugram.'),
+      seo('therapies', 'Speech, OT, ABA & Sensory Therapy in Gurugram | Moonlight', 'Speech, occupational, ABA, sensory integration, yoga, neurodevelopmental, remedial and music & play therapy for children at Moonlight Neurocare, Sector 37C Gurugram.'),
     ],
   },
   {
@@ -436,7 +443,7 @@ export const PAGES = [
           f('sport.more_title', '“More sports” heading', 'text', 'More ways to move'),
         ],
       },
-      seo('sports', 'Indoor Sports for Children in Gurugram | Sensory-Friendly – Moonlight', 'Roller skating, soft climbing, trampoline, balance and ball games for children, adapted for sensory needs, at Moonlight Neurocare, Sector 37C Gurugram.'),
+      seo('sports', 'Indoor Sports for Children in Gurugram | Moonlight Neurocare', 'Roller skating, soft climbing, trampoline, balance and ball games for children, adapted for sensory needs, at Moonlight Neurocare, Sector 37C Gurugram.'),
     ],
   },
   {
@@ -519,7 +526,7 @@ export const PAGES = [
           f('hometutor.cta_text', 'Text', 'text', 'Tell us a little about your child. We’ll call back to plan the first visit.'),
         ],
       },
-      seo('hometutor', 'Home Tutor & Special Educator at Home in Gurugram | Moonlight', 'Special educator home tutor for children with autism, ADHD, learning or speech delays across Gurugram. Home assessment, clear goals, parent guidance. Call Moonlight Neurocare.'),
+      seo('hometutor', 'Home Tutor & Special Educator at Home in Gurugram | Moonlight', 'Special educator home tutors for children with autism, ADHD, learning or speech delays across Gurugram. Home assessment, clear goals and parent guidance.'),
     ],
   },
   {
@@ -565,16 +572,27 @@ export const PAGES = [
     ['Understand the everyday context', 'A useful first conversation starts with your family’s priorities and your child’s preferences.'],
     ['Respect all communication', 'Speech, AAC, gestures, pictures and other communication preferences all deserve space.'],
     ['Review, not promise', 'Meaningful progress is individual. We do not promise cures, guaranteed speech or a fixed recovery timeline. Goals are reviewed with you regularly.'],
+    ['Assessment before a plan', 'Your child’s first visit is an assessment. The therapist observes, plays and listens to you, then explains what they noticed and which kinds of support may help, before any plan or package is agreed.'],
+    ['One team around your child', 'When a child sees more than one therapist, the speech, occupational, ABA and special-education team share goals and notes, so your child hears a consistent message and you do not have to repeat yourself.'],
+    ['Comfort comes first', 'Sessions adapt to your child’s sensory needs, energy and mood on the day. A calm, regulated child learns best, so breaks, movement and familiar routines are part of the plan.'],
+    ['School in the loop, with your consent', 'If you choose, the team can share goals and simple strategies with your child’s school so support is consistent across home, school and the center. Nothing is shared without your permission.'],
   ], 'Our Approach to Child Therapy | Moonlight Neurocare Gurugram', 'Listen first, plan together: how Moonlight Neurocare sets individual goals with families and reviews progress honestly.'),
   infoPage('for-parents', 'For parents', '/for-parents', 'YOUR FAMILY IS PART OF THE TEAM', 'Support doesn’t stop at the session.', 'Shared goals, small everyday moments, and a clear conversation about what comes next.', [
     ['One place for your day', 'The parent portal shows your child’s upcoming sessions, shared goals, home-practice videos from the therapist and updates from the team.'],
     ['Share what you notice', 'Tell the team how a home activity went and ask for an adaptation when something isn’t working. No streaks, scores or comparison with other children.'],
     ['Make changes together', 'Request a reschedule or tell us about an absence from the portal. The team confirms every change with you.'],
+    ['Before your first visit', 'Bring any school or medical reports, a short list of what you would like help with, and something your child finds comforting, such as a favourite toy or snack. Arriving a few minutes early helps your child settle.'],
+    ['Home practice that fits real life', 'The therapist suggests short activities that fit into routines you already have: mealtimes, bath time, the drive to school. Small, regular practice usually helps more than long sessions at home.'],
+    ['Online sessions when travel is hard', 'Some sessions and parent-guidance meetings can happen by secure video from the parent portal or the Moonlight app, so you stay connected when you cannot come in.'],
+    ['Your child’s information stays private', 'Only your child’s care team and people you approve can see records, videos and notes. You can ask for your account to be deleted at any time from Account & privacy.'],
   ], 'For Parents | Parent Portal & Home Practice – Moonlight Neurocare', 'How parents stay involved at Moonlight Neurocare: shared goals, home-practice videos and updates in the secure parent portal.'),
   infoPage('fees', 'Fees', '/fees', 'CLEAR INFORMATION BEFORE YOU DECIDE', 'Let’s talk about the practical details.', 'You receive a clear, written fee breakdown before you commit to anything.', [
     ['Assessment first', 'Fees depend on the assessment and the plan agreed with your family. Ask the team for the assessment fee, session fees and any package options.'],
     ['Cancellations and refunds', 'Notice periods, cancellation charges, package validity and refund conditions are shared in writing before your first session.'],
     ['Paying the center', 'The team will explain the payment methods available when your plan is agreed.'],
+    ['Session packages', 'If a package suits your child’s plan, you can see how many sessions it includes and how many are left in the parent portal and the Moonlight app.'],
+    ['Invoices and receipts', 'Every invoice and receipt is available as a PDF in the parent portal, so you always have a record for your files or for reimbursement claims.'],
+    ['Questions about cost', 'If cost is a concern, talk to the team before you start. They can explain the options, such as session frequency or home practice, that fit your family.'],
   ], 'Fees & Payment | Moonlight Neurocare Gurugram', 'How fees work at Moonlight Neurocare: assessment first, a written fee breakdown and clear cancellation terms before you commit.'),
   infoPage('center', 'Visiting the center', '/center', 'PLAN A COMFORTABLE VISIT', 'A familiar first step in Gurugram.', 'We are on the first floor, opposite Alpine Convent School, Sector 37C, Gurugram.', [
     ['Access needs', 'Tell us before your visit about step-free access, sensory needs, parking or anything else that would make arrival easier, and we’ll plan around it.'],
@@ -719,13 +737,16 @@ export const COLLECTIONS = {
       { key: 'intro', label: 'Introduction', type: 'textarea' },
       { key: 'audience', label: 'Who it’s for', type: 'textarea' },
       { key: 'goals', label: 'Example goals (one per line)', type: 'list' },
+      { key: 'asks', label: 'What families often ask about (one per line)', type: 'list' },
+      { key: 'session', label: 'What a session looks like', type: 'textarea' },
+      { key: 'faqs', label: 'Questions (one per line: Question | Answer)', type: 'list' },
       { key: 'image', label: 'Picture', type: 'image' },
       { key: 'icon', label: 'Icon', type: 'icon' },
       { key: 'color', label: 'Colour', type: 'color' },
       { key: 'seo_title', label: 'Google title (optional)', type: 'text' },
       { key: 'seo_description', label: 'Google description (optional)', type: 'textarea' },
     ],
-    blank: { title: 'New therapy', slug: 'new-therapy', short: '', intro: '', audience: '', goals: [], image: '', icon: 'Sparkles', color: 'sage', seo_title: '', seo_description: '' },
+    blank: { title: 'New therapy', slug: 'new-therapy', short: '', intro: '', audience: '', goals: [], asks: [], session: '', faqs: [], image: '', icon: 'Sparkles', color: 'sage', seo_title: '', seo_description: '' },
   },
   sports: {
     label: 'Sports',

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api, mediaUrl } from './api';
-import { DEFAULTS, COLLECTIONS, ICONS, ZONES } from './siteContent';
+import { DEFAULTS, COLLECTIONS, ICONS, ZONES, THERAPY_NEW_FIELDS } from './siteContent';
 
 const ContentContext = createContext(null);
 
@@ -37,7 +37,16 @@ export const ContentProvider = ({ children }) => {
       return Array.isArray(stored) ? stored : COLLECTIONS[name].defaults;
     };
     const withIcon = (item) => ({ ...item, Icon: ICONS[item.icon] || ICONS.Sparkles, color: item.color || 'sage' });
-    const therapies = collection('therapies').map(withIcon);
+    const therapyDefaults = Object.fromEntries(COLLECTIONS.therapies.defaults.map((d) => [d.slug, d]));
+    const therapies = collection('therapies')
+      .map((item) => {
+        const fill = {};
+        THERAPY_NEW_FIELDS.forEach((key) => {
+          if (item[key] === undefined) fill[key] = therapyDefaults[item.slug]?.[key] ?? (key === 'session' ? '' : []);
+        });
+        return { ...item, ...fill };
+      })
+      .map(withIcon);
     const sports = collection('sports').map((item) => ({
       ...withIcon(item),
       schedule: (item.schedule || []).map((row) => (Array.isArray(row) ? row : String(row).split('|').map((s) => s.trim()))),

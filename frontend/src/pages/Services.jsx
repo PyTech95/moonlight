@@ -2,7 +2,8 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowUpRight, Check, ArrowLeft, MapPin, CircleHelp, GraduationCap } from 'lucide-react';
 import { useOrganization } from '../lib/context';
 import { useContent, Lines } from '../lib/cms';
-import { useSeo, siteGraph, breadcrumbLd, SITE_URL } from '../lib/useSeo';
+import { useSeo, siteGraph, breadcrumbLd, faqLd, SITE_URL, fitTitle } from '../lib/useSeo';
+import { parseFaqLines } from '../lib/therapyDetails';
 import { ServiceGrid, FinalCTA, FAQSection } from '../components/PublicSections';
 import { AttendFormats } from '../components/AttendFormats';
 import { NotFound } from './Information';
@@ -43,8 +44,17 @@ const TherapyPage = ({ service }) => {
   const { organization: org } = useOrganization();
   const Icon = service.Icon;
   const path = `/therapies/${service.slug}`;
+  const asks = (service.asks || []).filter(Boolean);
+  const therapyFaqs = parseFaqLines(service.faqs);
   useSeo({
-    title: service.seo_title || `${service.title} for Children in Gurugram | ${t('global.name')}`,
+    title:
+      service.seo_title ||
+      fitTitle(
+        `${service.title} for Children in Gurugram | ${t('global.name')}`,
+        `${service.title} for Children in Gurugram | Moonlight`,
+        `${service.title} for Kids in Gurugram | Moonlight`,
+        `${service.title} in Gurugram | Moonlight`,
+      ),
     description: service.seo_description || `${service.title} at ${t('global.name')}, ${t('global.location_short')}. ${service.intro}`.slice(0, 158),
     path,
     jsonLd: siteGraph(content, {
@@ -59,6 +69,7 @@ const TherapyPage = ({ service }) => {
           provider: { '@id': `${SITE_URL}/#clinic` },
         },
         breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Therapies', path: '/therapies' }, { name: service.title, path }]),
+        ...(therapyFaqs.length ? [faqLd(therapyFaqs)] : []),
       ],
     }),
   });
@@ -100,6 +111,20 @@ const TherapyPage = ({ service }) => {
             <h2>{t('therapy.audience_title')}</h2>
             <p data-testid="service-audience">{service.audience}</p>
           </article>
+          {asks.length > 0 && (
+            <article>
+              <h2>When families ask about {service.title.toLowerCase()}</h2>
+              <p>Every child is different. These are some of the reasons families get in touch:</p>
+              <ul className="check-list" data-testid="service-asks">
+                {asks.map((item) => (
+                  <li key={item}>
+                    <Check size={18} />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          )}
           <article>
             <h2>{t('therapy.conversation_title')}</h2>
             <p>{t('therapy.conversation_text')}</p>
@@ -116,6 +141,12 @@ const TherapyPage = ({ service }) => {
                   </li>
                 ))}
               </ul>
+            </article>
+          )}
+          {service.session && (
+            <article>
+              <h2>What a {service.title.toLowerCase()} session looks like</h2>
+              <p data-testid="service-session">{service.session}</p>
             </article>
           )}
           <article>
@@ -163,7 +194,7 @@ const TherapyPage = ({ service }) => {
           </div>
         </aside>
       </section>
-      <FAQSection />
+      {therapyFaqs.length ? <FAQSection faqs={therapyFaqs} title={`${service.title}: common questions`} /> : <FAQSection />}
       <FinalCTA service={service.title} />
     </>
   );
