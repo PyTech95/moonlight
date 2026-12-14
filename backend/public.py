@@ -12,7 +12,7 @@ from config import db, Input, Payload, uid, now, APP_MODE, IS_DEMO
 from security import sandbox, rate_limit, digest, client_ip
 from seed import SETTINGS
 from storage import get_object, APP_NAME
-from emailer import send_email
+from jobs import enqueue_email
 from whatsapp import send_whatsapp_template
 
 router = APIRouter()
@@ -140,8 +140,11 @@ async def _notify_new_enquiry(org_id, record, data):
     s = await db.settings.find_one({'org_id': org_id})
     if not s:
         return
-    if s.get('notify_enabled') and s.get('smtp_username') and s.get('smtp_app_password') and s.get('notify_email'):
-        subject = f"New assessment enquiry · {data.service}"
+    # Alerts go to the inbox chosen in Settings, or the center's own email (moonlightneurocare@gmail.com) if none is set.
+    to_email = s.get('notify_email') or s.get('email')
+    if s.get('notify_enabled') and s.get('smtp_username') and s.get('smtp_app_password') and to_email:
+        site = os.environ.get('PUBLIC_SITE_URL', 'https://moonlightneurocare.com').rstrip('/')
+        subject = f"New enquiry · {data.guardian_name} · {data.service}"
         body = (
             "A new assessment enquiry was submitted on the Moonlight website.\n\n"
             f"Reference: {record['reference']}\n"
@@ -150,16 +153,19 @@ async def _notify_new_enquiry(org_id, record, data):
             f"Email: {data.email or '(not provided)'}\n"
             f"Interest: {data.service}\n"
             f"Preferred contact: {data.contact_preference} · {data.contact_time}\n"
-            f"Source: {data.source}\n"
+            f"Source: {data.source}\n\n"
+            f"Open it in the admin panel: {site}/portal/admin/enquiries\n"
         )
         try:
-            await send_email(s, subject, body, reply_to=data.email or None)
-            status = 'Sent'
+            # The durable email queue retries up to 3 times if Gmail is briefly unavailable.
+            job = await enqueue_email(org_id, to_email, subject, body, f"enquiry-alert:{record['id']}",
+                                      meta={'enquiry_id': record['id'], 'reply_to': data.email or ''})
+            status = 'Queued'
         except Exception:
-            logging.getLogger('emailer').exception('Enquiry alert email failed')
-            status = 'Failed'
+            logging.getLogger('emailer').exception('Enquiry alert could not be queued')
+            job, status = {}, 'Failed'
         await db.enquiries.update_one({'org_id': org_id, 'id': record['id']},
-                                      {'$set': {'notification.status': status, 'notification.attempts': 1}})
+                                      {'$set': {'notification.status': status, 'notification.job_id': job.get('id', '')}})
     if s.get('wa_enabled') and s.get('wa_phone_number_id') and s.get('wa_access_token') and s.get('wa_template_name') and s.get('wa_recipient'):
         try:
             await send_whatsapp_template(s, [data.guardian_name, data.phone, data.service])

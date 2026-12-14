@@ -34,15 +34,26 @@ async def process_email_job(job: dict):
     if not settings or not settings.get('smtp_username') or not settings.get('smtp_app_password'):
         await db.notification_jobs.update_one({'id': job['id']}, {'$set': {'status': 'not_configured', 'updated_at': now(), 'last_error': 'SMTP is not configured.'}})
         return
+    meta = job.get('meta') or {}
     try:
-        await send_email(settings, job['subject'], decrypt_secret(job['body_encrypted']), to_email=job['to_email'])
+        await send_email(settings, job['subject'], decrypt_secret(job['body_encrypted']), reply_to=meta.get('reply_to') or None, to_email=job['to_email'])
         await db.notification_jobs.update_one({'id': job['id']}, {'$set': {'status': 'sent', 'sent_at': now(), 'updated_at': now(), 'last_error': ''}})
+        await _mark_enquiry(job, 'Sent')
     except Exception as exc:
         attempts = job.get('attempts', 1)
         status = 'failed' if attempts >= 3 else 'pending'
         next_attempt = datetime.now(timezone.utc) + timedelta(minutes=min(30, attempts * 5))
         await db.notification_jobs.update_one({'id': job['id']}, {'$set': {'status': status, 'next_attempt_at': next_attempt, 'updated_at': now(), 'last_error': type(exc).__name__}})
+        await _mark_enquiry(job, 'Failed' if status == 'failed' else 'Retrying')
         logger.warning('Email job failed id=%s error=%s', job['id'], type(exc).__name__)
+
+
+async def _mark_enquiry(job: dict, status: str):
+    """Show the alert result on the enquiry in Admin → Enquiries."""
+    enquiry_id = (job.get('meta') or {}).get('enquiry_id')
+    if enquiry_id:
+        await db.enquiries.update_one({'org_id': job['org_id'], 'id': enquiry_id},
+                                      {'$set': {'notification.status': status, 'notification.attempts': job.get('attempts', 1)}})
 
 
 async def notification_worker():

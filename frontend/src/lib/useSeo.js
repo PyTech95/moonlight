@@ -128,3 +128,11 @@ export const siteGraph = (content, { org, extra = [] } = {}) => ({
 });
 
 export { imageUrl };
+
+// Shorten a description to fit Google's snippet without cutting a word in half.
+export const clip = (text, max = 158) => {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  return cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,.;:–-]+$/, '') + '…';
+};

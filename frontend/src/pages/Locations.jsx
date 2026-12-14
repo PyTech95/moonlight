@@ -5,7 +5,8 @@ import { Reveal, SectionHeading, FinalCTA, FAQList } from '../components/PublicS
 import { NotFound } from './Information';
 import { useContent, Lines } from '../lib/cms';
 import { useOrganization } from '../lib/context';
-import { useSeo, siteGraph, breadcrumbLd, faqLd, SITE_URL, fitTitle } from '../lib/useSeo';
+import { useSeo, siteGraph, breadcrumbLd, faqLd, SITE_URL, fitTitle, clip } from '../lib/useSeo';
+import { parseFaqLines } from '../lib/therapyDetails';
 
 // "Sector 45, Gurugram" but not "New Gurugram, Gurugram" or "Dwarka, Delhi, Gurugram".
 const inCity = (name) => (/gurugram|gurgaon|delhi/i.test(name) ? name : `${name}, Gurugram`);
@@ -17,6 +18,30 @@ const kmLabel = (area) => (area.home ? 'Our center' : area.km !== '' && area.km 
 const directionsUrl = (area) =>
   `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent('Moonlight Neurocare Sector 37C Gurugram')}` +
   (area && !area.home ? `&origin=${encodeURIComponent(area.name + ' Gurugram')}` : '');
+
+// The words parents type into Google for each therapy, used in sector × therapy titles and headings.
+const LOCAL_NAMES = {
+  'speech-therapy': 'Speech Therapy for Children',
+  'occupational-therapy': 'Occupational Therapy for Children',
+  'aba-therapy': 'ABA Therapy for Autism',
+  'sensory-integration-therapy': 'Sensory Integration Therapy for Kids',
+  'yoga-therapy': 'Yoga Therapy for Children',
+  'neurodevelopmental-therapy': 'Neurodevelopmental Therapy for Kids',
+  'remedial-therapy': 'Remedial Therapy & Learning Support',
+  'music-play-therapy': 'Music & Play Therapy for Children',
+};
+export const localName = (therapy) => LOCAL_NAMES[therapy.slug] || therapy.title;
+
+// How visits usually work from this far away; the sentence changes with distance so each sector page reads for its own families.
+const visitPlan = (area, therapy) => {
+  const name = therapy.title.toLowerCase();
+  const km = Number(area.km);
+  if (area.home) return `Our center is right here in ${area.name}, so ${name} sessions fit easily around school and family routines.`;
+  if (area.km === '' || area.km == null || !Number.isFinite(km)) return `Families from ${area.name} come to our Sector 37C center for ${name}. After the first assessment we agree a regular time slot with you.`;
+  if (km <= 2) return `At about ${km} km, ${area.name} is close enough for regular ${name} sessions after school without a long drive for your child. Steady, unhurried sessions make progress easier to see.`;
+  if (km <= 5) return `${area.name} is about ${km} km from the center, a short drive. After the first assessment we fix a regular weekly slot for ${name}, so the visit becomes a predictable part of your child’s week.`;
+  return `${area.name} is about ${km} km away, so we plan ${name} at a fixed time outside rush hour where possible. When it suits your child’s plan, some sessions can be online through the family portal or at home.`;
+};
 
 const Crumbs = ({ items }) => (
   <nav className="loc-crumbs" aria-label="Breadcrumb">
@@ -156,7 +181,7 @@ function Zone({ zone }) {
   const own = inZone.filter((a) => a.page);
   const listed = inZone.filter((a) => !a.page);
   const faqs = [
-    { q: `Do you support families in ${zonePlace(zone)}?`, a: `Yes. Families from ${zonePlace(zone)} (${inZone.slice(0, 6).map((a) => a.name).join(', ')} and nearby) visit our Sector 37C center, about ${zone.range} away, and our home tutors and therapists visit many of these areas.` },
+    { q: `Do you support families in ${zonePlace(zone)}?`, a: `Yes. Families from ${zonePlace(zone)} (${inZone.slice(0, 6).map((a) => a.name).join(', ')} and nearby) visit our speech and occupational therapy centre in Sector 37C, Gurgaon, about ${zone.range} away, and our home tutors and therapists visit many of these areas.` },
     { q: 'Do you offer home visits here?', a: t('area.home_visit_text', { area: zonePlace(zone) }) },
     { q: 'How do we get started?', a: `Book an assessment online${org?.phone ? ` or call ${org.phone}` : ''}. The team will call you back to understand your child’s needs and plan the next step.` },
   ];
@@ -274,6 +299,7 @@ function Area({ area }) {
   const zone = zones.find((z) => z.slug === area.zone);
   const path = `/locations/${area.slug}`;
   const faqs = [
+    { q: `Is there a speech therapy centre near ${area.name}?`, a: `Yes. Moonlight Neurocare is a speech therapy and occupational therapy centre in Sector 37C, Gurgaon${area.home ? ', right here in your sector' : kmLabel(area) ? `, ${kmLabel(area).replace('≈ ', 'about ').replace(' from our center', ` from ${area.name}`)}` : ''}. ABA, sensory integration, remedial and play therapy are offered at the same centre.` },
     { q: `Do you offer child therapy near ${area.name}?`, a: `Yes. Families from ${area.name}${area.near.length ? ` and nearby (${area.near.join(', ')})` : ''} visit our Sector 37C center${area.home ? ', right here in the neighbourhood' : kmLabel(area) ? `, ${kmLabel(area).replace('≈', 'about').replace(' from our center', ' away')}` : ''}.` },
     { q: `Can a home tutor or therapist visit us in ${area.name}?`, a: t('area.home_visit_text', { area: area.name }) },
     { q: 'How do we get started?', a: `Book an assessment online${org?.phone ? ` or call ${org.phone}` : ''}. We’ll understand your child’s needs and plan supportive next steps together — there’s no obligation.` },
@@ -284,7 +310,7 @@ function Area({ area }) {
       `Child Therapy in ${inCity(area.name)} | Moonlight`,
       `Child Therapy in ${area.name} | Moonlight`,
     ),
-    description: `Speech, occupational, ABA and sensory therapy plus home tutors for children near ${inCity(area.name)}. ${area.blurb}`.slice(0, 160),
+    description: clip(`Speech therapy, occupational therapy, ABA and sensory therapy for children near ${inCity(area.name)}, at our Sector 37C centre in Gurgaon. ${area.blurb}`),
     path,
     jsonLd: siteGraph(content, {
       org,
@@ -310,7 +336,7 @@ function Area({ area }) {
           </Reveal>
           <Reveal delay={0.1}>
             <p className="loc-lead">
-              {t('area.lead', { area: area.name })} {area.blurb} {kmLabel(area) && !area.home ? `Our Sector 37C center is ${kmLabel(area).replace(' from our center', ' away')}.` : ''}
+              {t('area.lead', { area: area.name })} {area.blurb} {area.home ? 'Our speech and occupational therapy centre is right here in Sector 37C, Gurgaon.' : `Our speech and occupational therapy centre in Sector 37C, Gurgaon, is ${kmLabel(area) ? kmLabel(area).replace('≈ ', 'about ').replace(' from our center', ' away') : 'close by'}.`}
             </p>
           </Reveal>
           <Reveal delay={0.15}>
@@ -438,18 +464,27 @@ function TherapyArea({ area, therapy }) {
   const path = `/locations/${area.slug}/${therapy.slug}`;
   // Only combinations the admin chose (with real local content) are offered to Google; the rest stay reachable for visitors.
   const indexable = area.index_therapies.includes(therapy.slug);
+  const local = localName(therapy);
+  const introParas = (area.intro || '').split('\n').filter(Boolean);
+  const asks = (therapy.asks || []).filter(Boolean);
   const faqs = [
     { q: `Do you offer ${therapy.title.toLowerCase()} near ${area.name}?`, a: `Yes. Families from ${area.name} visit our Sector 37C center for ${therapy.title.toLowerCase()}${kmLabel(area) && !area.home ? `, ${kmLabel(area).replace('≈', 'about').replace(' from our center', ' away')}` : ''}.` },
     { q: `How do we get started from ${area.name}?`, a: `Book an assessment online${org?.phone ? ` or call ${org.phone}` : ''}. We'll understand your child's needs and, together, plan supportive next steps — there's no obligation.` },
     { q: 'What ages do you support?', a: `We work with children across the early years and school age. ${therapy.audience}` },
+    ...parseFaqLines(therapy.faqs),
   ];
   useSeo({
     title: fitTitle(
+      `${local} in ${inCity(area.name)} | Moonlight`,
       `${therapy.title} in ${inCity(area.name)} | ${t('global.name')}`,
       `${therapy.title} in ${inCity(area.name)} | Moonlight`,
       `${therapy.title} in ${area.name} | Moonlight`,
     ),
-    description: `${therapy.title} for children near ${inCity(area.name)}, at our Sector 37C center. ${therapy.short}`.slice(0, 160),
+    description: clip(
+      area.home
+        ? `${therapy.title} for children at Moonlight Neurocare, our centre in Sector 37C, Gurgaon. ${therapy.short} Book an assessment.`
+        : `${therapy.title} for children in ${inCity(area.name)}, at Moonlight Neurocare in Sector 37C${kmLabel(area) ? `, ${kmLabel(area).replace('≈ ', 'about ').replace(' from our center', ' away')}` : ''}. ${therapy.short}`,
+    ),
     path,
     robots: indexable ? 'index, follow, max-image-preview:large' : 'noindex, follow',
     jsonLd: siteGraph(content, {
@@ -472,7 +507,7 @@ function TherapyArea({ area, therapy }) {
             </span>
           </Reveal>
           <Reveal delay={0.05} as="h1" className="loc-h1">
-            {therapy.title} in {inCity(area.name)}.
+            {local} in {inCity(area.name)}.
           </Reveal>
           <Reveal delay={0.1}>
             <p className="loc-lead">{therapy.intro}</p>
@@ -490,6 +525,39 @@ function TherapyArea({ area, therapy }) {
       <section className="section-pad">
         <div className="container loc-two-col">
           <Reveal>
+            <div className="loc-prose" data-testid="loc-local">
+              <h2>
+                {therapy.title} for children in {area.name}
+              </h2>
+              {introParas.length > 0 && <p>{introParas[0]}</p>}
+              <p>
+                Moonlight Neurocare is a speech therapy and occupational therapy centre in Sector 37C, Gurgaon
+                {['speech-therapy', 'occupational-therapy'].includes(therapy.slug) ? '.' : `, and ${therapy.title.toLowerCase()} is offered at the same centre.`} {visitPlan(area, therapy)}
+              </p>
+              {therapy.session && <p>{therapy.session}</p>}
+            </div>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <aside className="loc-visit-card">
+              <h3>
+                <Navigation size={16} /> Getting here from {area.name}
+              </h3>
+              <p>
+                {t('global.name')}, {t('global.street')}, {t('global.city')}.
+              </p>
+              {kmLabel(area) && <p className="loc-visit-km">{area.home ? 'In your neighbourhood' : kmLabel(area)}</p>}
+              {area.travel && <p>{area.travel}</p>}
+              {area.near.length > 0 && <p className="loc-visit-near">Also serving nearby: {area.near.join(' · ')}</p>}
+              <a className="button primary full" href={directionsUrl(area)} target="_blank" rel="noreferrer" data-testid="loc-directions">
+                Get directions <ArrowUpRight size={15} />
+              </a>
+            </aside>
+          </Reveal>
+        </div>
+      </section>
+      <section className="section-pad loc-therapy-band">
+        <div className="container loc-two-col">
+          <Reveal>
             <div className="loc-prose">
               <h2>How {therapy.title.toLowerCase()} helps children</h2>
               <p>{therapy.short} We start by understanding your child — their strengths, preferences and the everyday moments that matter to your family.</p>
@@ -503,21 +571,23 @@ function TherapyArea({ area, therapy }) {
               <p className="loc-note">{therapy.audience}</p>
             </div>
           </Reveal>
-          <Reveal delay={0.1}>
-            <aside className="loc-visit-card">
-              <h3>
-                <Navigation size={16} /> Getting here from {area.name}
-              </h3>
-              <p>
-                {t('global.name')}, {t('global.street')}, {t('global.city')}.
-              </p>
-              {kmLabel(area) && <p className="loc-visit-km">{area.home ? 'In your neighbourhood' : kmLabel(area)}</p>}
-              {area.near.length > 0 && <p className="loc-visit-near">Also serving nearby: {area.near.join(' · ')}</p>}
-              <a className="button primary full" href={directionsUrl(area)} target="_blank" rel="noreferrer" data-testid="loc-directions">
-                Get directions <ArrowUpRight size={15} />
-              </a>
-            </aside>
-          </Reveal>
+          {asks.length > 0 && (
+            <Reveal delay={0.1}>
+              <div className="loc-prose" data-testid="loc-asks">
+                <h3>When parents in {area.name} ask about {therapy.title.toLowerCase()}</h3>
+                <ul className="loc-goals">
+                  {asks.map((q) => (
+                    <li key={q}>
+                      <Check size={16} /> {q}
+                    </li>
+                  ))}
+                </ul>
+                <Link className="text-link" to={`/therapies/${therapy.slug}`}>
+                  More about {therapy.title.toLowerCase()} <ArrowUpRight size={15} />
+                </Link>
+              </div>
+            </Reveal>
+          )}
         </div>
       </section>
       <section className="section-pad">
@@ -545,7 +615,7 @@ function TherapyArea({ area, therapy }) {
           <div className="loc-subhead">{therapy.title} in nearby areas</div>
           <div className="loc-chips">
             {pageAreas
-              .filter((a) => a.slug !== area.slug && a.zone === area.zone)
+              .filter((a) => a.slug !== area.slug && (a.zone === area.zone || a.index_therapies.includes(therapy.slug)))
               .map((a) => (
                 <AreaChip key={a.slug} area={a} therapy={therapy} />
               ))}

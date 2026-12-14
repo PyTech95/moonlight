@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowUpRight, Check, ArrowLeft, MapPin, CircleHelp, GraduationCap } from 'lucide-react';
 import { useOrganization } from '../lib/context';
 import { useContent, Lines } from '../lib/cms';
-import { useSeo, siteGraph, breadcrumbLd, faqLd, SITE_URL, fitTitle } from '../lib/useSeo';
+import { useSeo, siteGraph, breadcrumbLd, faqLd, SITE_URL, fitTitle, clip } from '../lib/useSeo';
 import { parseFaqLines } from '../lib/therapyDetails';
 import { ServiceGrid, FinalCTA, FAQSection } from '../components/PublicSections';
 import { AttendFormats } from '../components/AttendFormats';
@@ -46,16 +46,17 @@ const TherapyPage = ({ service }) => {
   const path = `/therapies/${service.slug}`;
   const asks = (service.asks || []).filter(Boolean);
   const therapyFaqs = parseFaqLines(service.faqs);
+  const nearAreas = content.pageAreas.filter((a) => (a.index_therapies || []).includes(service.slug));
   useSeo({
     title:
       service.seo_title ||
       fitTitle(
-        `${service.title} for Children in Gurugram | ${t('global.name')}`,
-        `${service.title} for Children in Gurugram | Moonlight`,
-        `${service.title} for Kids in Gurugram | Moonlight`,
-        `${service.title} in Gurugram | Moonlight`,
+        `${service.title} Centre in Gurgaon, Sector 37C | Moonlight`,
+        `${service.title} Centre in Gurgaon | ${t('global.name')}`,
+        `${service.title} Centre in Gurgaon | Moonlight`,
+        `${service.title} in Gurgaon | Moonlight`,
       ),
-    description: service.seo_description || `${service.title} at ${t('global.name')}, ${t('global.location_short')}. ${service.intro}`.slice(0, 158),
+    description: service.seo_description || clip(`${service.title} centre for children in Sector 37C, Gurgaon (Gurugram), at ${t('global.name')}. ${service.intro}`),
     path,
     jsonLd: siteGraph(content, {
       org,
@@ -83,7 +84,7 @@ const TherapyPage = ({ service }) => {
           <div className="service-hero-content">
             <div>
               <span className="eyebrow">{t('therapy.eyebrow')}</span>
-              <h1 data-testid="service-page-title">{service.title}</h1>
+              <h1 data-testid="service-page-title">{service.title} Centre in Gurgaon</h1>
               <p data-testid="service-page-introduction">{service.intro}</p>
               <div className="action-row">
                 <Link to={`/book-assessment?service=${encodeURIComponent(service.title)}`} className="button primary" data-testid="service-enquire">
@@ -195,6 +196,20 @@ const TherapyPage = ({ service }) => {
         </aside>
       </section>
       {therapyFaqs.length ? <FAQSection faqs={therapyFaqs} title={`${service.title}: common questions`} /> : <FAQSection />}
+      {nearAreas.length > 0 && (
+        <section className="section-pad loc-therapy-band" data-testid="service-near-areas">
+          <div className="container">
+            <h2 className="service-near-title">{service.title} near you</h2>
+            <div className="loc-chips">
+              {nearAreas.map((a) => (
+                <Link key={a.slug} className="loc-chip" to={`/locations/${a.slug}/${service.slug}`}>
+                  <MapPin size={13} /> {service.title} in {a.name}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
       <FinalCTA service={service.title} />
     </>
   );

@@ -102,7 +102,7 @@ export default function Home() {
                 <motion.span className="reveal-word" variants={lineUp}>
                   {t('home.hero.title1')}
                 </motion.span>
-              </motion.span>
+              </motion.span>{' '}
               <motion.span className="reveal-line" variants={lineWrap}>
                 <motion.span className="reveal-word grad-text" variants={lineUp}>
                   {t('home.hero.title2')}
@@ -207,6 +207,35 @@ export default function Home() {
             link={{ to: '/therapies', label: t('home.therapies.link') }}
           />
           <ServiceGrid />
+        </div>
+      </section>
+      <section className="focus-section section-pad" data-testid="home-focus">
+        <div className="container">
+          <SectionHeading eyebrow={t('home.focus.eyebrow')} title={t('home.focus.title')} description={t('home.focus.text')} />
+          <div className="focus-grid">
+            {items('home.focus.cards').map((card, i) => (
+              <article className="focus-card" key={card.title + i}>
+                <h3>{card.title}</h3>
+                <p>{card.body}</p>
+                {card.link && (
+                  <Link className="text-link" to={card.link}>
+                    {card.link_label || 'Learn more'} <ArrowUpRight size={15} />
+                  </Link>
+                )}
+              </article>
+            ))}
+          </div>
+          <div className="focus-choose">
+            <h3>{t('home.focus.choose_title')}</h3>
+            <ul className="check-list">
+              {list('home.focus.choose').map((line) => (
+                <li key={line}>
+                  <Check size={16} /> {line}
+                </li>
+              ))}
+            </ul>
+            <p>{t('home.focus.choose_note')}</p>
+          </div>
         </div>
       </section>
       <section className="tutor-band">
