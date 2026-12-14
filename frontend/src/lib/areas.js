@@ -15,6 +15,8 @@ export const ZONES = [
 ];
 
 // Sectors with a page for every therapy (sector × therapy pages offered to Google).
+// Main keywords: every area page also gets an indexed speech therapy and occupational therapy page.
+const CORE_THERAPIES = ['speech-therapy', 'occupational-therapy'];
 const ALL_THERAPIES = ['speech-therapy', 'occupational-therapy', 'aba-therapy', 'sensory-integration-therapy', 'yoga-therapy', 'neurodevelopmental-therapy', 'remedial-therapy', 'music-play-therapy'];
 
 // Areas with their own page. Slugs of the original 16 pages are kept so existing links keep working.
@@ -91,7 +93,7 @@ export const DEFAULT_AREAS = [
     home: false,
     intro: '',
     travel: '',
-    index_therapies: [],
+    index_therapies: CORE_THERAPIES,
     ...extra,
   })),
   ...Object.entries(LISTED).flatMap(([zone, names]) =>

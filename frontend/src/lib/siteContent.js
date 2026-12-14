@@ -36,7 +36,11 @@ export const DEFAULT_SPORTS = SPORT_DEFAULTS.map(({ icon, schedule, ...rest }) =
   icon: iconName(icon),
   schedule: schedule.map(([day, time]) => `${day} | ${time}`),
 }));
-export const DEFAULT_FAQS = FAQ_DEFAULTS.map(([q, a]) => ({ q, a }));
+const NEAR_ME_FAQ = [
+  'Is there a speech therapy or occupational therapy centre near me in Gurgaon?',
+  'Yes. Moonlight Neurocare is a speech therapy and occupational therapy centre for children in Sector 37C, Gurugram (first floor, Plot 26B, opposite Alpine Convent School), close to Sectors 37D, 10A, 10, 9, 36, 99 and the Dwarka Expressway. Families from across Gurgaon come to us; see the areas we serve on our Locations page.',
+];
+export const DEFAULT_FAQS = [NEAR_ME_FAQ, ...FAQ_DEFAULTS].map(([q, a]) => ({ q, a }));
 export { DEFAULT_AREAS, ZONES };
 
 const f = (key, label, type, value, extra = {}) => ({ key, label, type, default: value, ...extra });
@@ -210,7 +214,7 @@ export const PAGES = [
         fields: [
           f('home.focus.eyebrow', 'Small heading', 'text', 'SECTOR 37C · GURGAON'),
           f('home.focus.title', 'Heading', 'text', 'Speech therapy and occupational therapy centre in Gurgaon'),
-          f('home.focus.text', 'Text', 'textarea', 'Both therapies are at our child development centre in Sector 37C, Gurugram, with calm therapy rooms, a sensory gym and a parent app for home practice.'),
+          f('home.focus.text', 'Text', 'textarea', 'Looking for speech therapy or occupational therapy near you in Gurgaon? Both are at our child development centre in Sector 37C, Gurugram, close to Sectors 37D, 10A, 10, 9 and the Dwarka Expressway, with calm therapy rooms, a sensory gym and a parent app for home practice.'),
           f('home.focus.cards', 'Cards', 'items', [
             { title: 'Speech therapy centre in Gurgaon', body: 'For children who find it hard to understand words, say what they need, be understood or join a conversation. Therapists work through play, pictures and everyday routines, and show you how to practise at home.', link: '/therapies/speech-therapy', link_label: 'About speech therapy' },
             { title: 'Occupational therapy centre in Gurgaon', body: 'For children who need support with everyday skills such as dressing, handwriting, play, staying with a task or sensory needs. Therapists use movement, play and the sensory gym to build independence at home and school.', link: '/therapies/occupational-therapy', link_label: 'About occupational therapy' },
@@ -569,7 +573,7 @@ export const PAGES = [
         label: 'All areas page',
         fields: [
           f('locations.eyebrow', 'Small heading', 'text', 'AREAS WE SERVE · GURUGRAM'),
-          f('locations.title', 'Heading', 'textarea', 'Child development therapy for families\nacross Gurugram.'),
+          f('locations.title', 'Heading', 'textarea', 'Speech and occupational therapy\nnear you, across Gurugram.'),
           f('locations.text', 'Text', 'textarea', 'From our sensory-friendly center in Sector 37C, we support children and families from every corner of Gurugram and nearby towns within about 20 km — at the center, online, or at home.'),
           f('locations.zones_title', 'Zones heading', 'text', 'Find your sector'),
         ],
@@ -578,7 +582,7 @@ export const PAGES = [
         label: 'Area page (shared wording)',
         help: 'Use {area} where the area name should appear, or {place} for the name with “, Gurugram” added where it fits.',
         fields: [
-          f('area.title', 'Heading', 'text', 'Child development therapy in {place}.'),
+          f('area.title', 'Heading', 'text', 'Speech and occupational therapy for children in {place}.'),
           f('area.lead', 'Opening text', 'textarea', 'Families in {area} choose Moonlight Neurocare for warm, child-first therapy and home tutoring.'),
           f('area.therapies_title', 'Therapies heading', 'text', 'Speech therapy, occupational therapy and more near {area}.'),
           f('area.home_visit_title', 'Home visit heading', 'text', 'Home tutor and therapy visits in {area}'),
@@ -590,7 +594,7 @@ export const PAGES = [
           ], { fields: [{ key: 'title', label: 'Heading', type: 'text' }, { key: 'body', label: 'Text', type: 'textarea' }] }),
         ],
       },
-      seo('locations', 'Child Therapy Across Gurugram – All Sectors We Serve | Moonlight', 'Speech, occupational, ABA and sensory therapy plus home tutors for families in every Gurugram sector and nearby towns within 20 km of Sector 37C.'),
+      seo('locations', 'Speech & Occupational Therapy Near You in Gurgaon | Moonlight', 'Speech therapy and occupational therapy near you: families from every Gurgaon sector and towns within 20 km come to our Sector 37C centre. Find your area.'),
     ],
   },
   infoPage('about', 'About', '/about', 'MOONLIGHT NEUROCARE', 'Every child brings their own light.', 'A child-centred therapy and family-support center in Sector 37C, Gurugram.', [

@@ -87,6 +87,11 @@ export const Lines = ({ text }) =>
     .map((line, i, all) => (
       <span key={i}>
         {line}
-        {i < all.length - 1 && <br />}
+        {i < all.length - 1 && (
+          <>
+            {' '}
+            <br />
+          </>
+        )}
       </span>
     ));

@@ -31,6 +31,8 @@ const LOCAL_NAMES = {
   'music-play-therapy': 'Music & Play Therapy for Children',
 };
 export const localName = (therapy) => LOCAL_NAMES[therapy.slug] || therapy.title;
+// Titles use “Gurgaon”, the spelling most people search with; headings keep “Gurugram”.
+const inGurgaon = (name) => (/gurugram|gurgaon|delhi/i.test(name) ? name : `${name}, Gurgaon`);
 
 // How visits usually work from this far away; the sentence changes with distance so each sector page reads for its own families.
 const visitPlan = (area, therapy) => {
@@ -181,12 +183,15 @@ function Zone({ zone }) {
   const own = inZone.filter((a) => a.page);
   const listed = inZone.filter((a) => !a.page);
   const faqs = [
+    { q: `Where can I find speech therapy or occupational therapy near me in ${zonePlace(zone)}?`, a: `Moonlight Neurocare, our speech and occupational therapy centre for children in Sector 37C, Gurgaon, is about ${zone.range} from ${zonePlace(zone)}. Book an assessment and we will plan sessions at a time that suits you.` },
     { q: `Do you support families in ${zonePlace(zone)}?`, a: `Yes. Families from ${zonePlace(zone)} (${inZone.slice(0, 6).map((a) => a.name).join(', ')} and nearby) visit our speech and occupational therapy centre in Sector 37C, Gurgaon, about ${zone.range} away, and our home tutors and therapists visit many of these areas.` },
     { q: 'Do you offer home visits here?', a: t('area.home_visit_text', { area: zonePlace(zone) }) },
     { q: 'How do we get started?', a: `Book an assessment online${org?.phone ? ` or call ${org.phone}` : ''}. The team will call you back to understand your child’s needs and plan the next step.` },
   ];
   useSeo({
     title: fitTitle(
+      `Speech & Occupational Therapy across ${zonePlace(zone)} | Moonlight`,
+      `Speech & OT across ${inGurgaon(zonePlace(zone))} | Moonlight`,
       `Child Therapy & Home Tutors in ${inCity(zonePlace(zone))} | ${t('global.name')}`,
       `Child Therapy & Home Tutors in ${zonePlace(zone)} | Moonlight`,
       `Child Therapy in ${inCity(zonePlace(zone))} | Moonlight`,
@@ -299,18 +304,19 @@ function Area({ area }) {
   const zone = zones.find((z) => z.slug === area.zone);
   const path = `/locations/${area.slug}`;
   const faqs = [
-    { q: `Is there a speech therapy centre near ${area.name}?`, a: `Yes. Moonlight Neurocare is a speech therapy and occupational therapy centre in Sector 37C, Gurgaon${area.home ? ', right here in your sector' : kmLabel(area) ? `, ${kmLabel(area).replace('≈ ', 'about ').replace(' from our center', ` from ${area.name}`)}` : ''}. ABA, sensory integration, remedial and play therapy are offered at the same centre.` },
+    { q: `Is there a speech therapy or occupational therapy centre near me in ${area.name}?`, a: `Yes. Moonlight Neurocare is a speech therapy and occupational therapy centre in Sector 37C, Gurgaon${area.home ? ', right here in your sector' : kmLabel(area) ? `, ${kmLabel(area).replace('≈ ', 'about ').replace(' from our center', ` from ${area.name}`)}` : ''}. ABA, sensory integration, remedial and play therapy are offered at the same centre.` },
     { q: `Do you offer child therapy near ${area.name}?`, a: `Yes. Families from ${area.name}${area.near.length ? ` and nearby (${area.near.join(', ')})` : ''} visit our Sector 37C center${area.home ? ', right here in the neighbourhood' : kmLabel(area) ? `, ${kmLabel(area).replace('≈', 'about').replace(' from our center', ' away')}` : ''}.` },
     { q: `Can a home tutor or therapist visit us in ${area.name}?`, a: t('area.home_visit_text', { area: area.name }) },
     { q: 'How do we get started?', a: `Book an assessment online${org?.phone ? ` or call ${org.phone}` : ''}. We’ll understand your child’s needs and plan supportive next steps together — there’s no obligation.` },
   ];
   useSeo({
     title: fitTitle(
-      `Child Therapy in ${inCity(area.name)} | ${t('global.name')}`,
+      `Speech & Occupational Therapy in ${inGurgaon(area.name)} | Moonlight`,
+      `Speech & Occupational Therapy in ${area.name} | Moonlight`,
       `Child Therapy in ${inCity(area.name)} | Moonlight`,
       `Child Therapy in ${area.name} | Moonlight`,
     ),
-    description: clip(`Speech therapy, occupational therapy, ABA and sensory therapy for children near ${inCity(area.name)}, at our Sector 37C centre in Gurgaon. ${area.blurb}`),
+    description: clip(`Child therapy centre near ${inCity(area.name)}: speech therapy and occupational therapy, plus ABA and sensory therapy, at our Sector 37C centre in Gurgaon. ${area.blurb}`),
     path,
     jsonLd: siteGraph(content, {
       org,
@@ -468,15 +474,16 @@ function TherapyArea({ area, therapy }) {
   const introParas = (area.intro || '').split('\n').filter(Boolean);
   const asks = (therapy.asks || []).filter(Boolean);
   const faqs = [
-    { q: `Do you offer ${therapy.title.toLowerCase()} near ${area.name}?`, a: `Yes. Families from ${area.name} visit our Sector 37C center for ${therapy.title.toLowerCase()}${kmLabel(area) && !area.home ? `, ${kmLabel(area).replace('≈', 'about').replace(' from our center', ' away')}` : ''}.` },
+    { q: `Where can I find ${therapy.title.toLowerCase()} near me in ${area.name}?`, a: `Yes. Families from ${area.name} visit our Sector 37C center for ${therapy.title.toLowerCase()}${kmLabel(area) && !area.home ? `, ${kmLabel(area).replace('≈', 'about').replace(' from our center', ' away')}` : ''}.` },
     { q: `How do we get started from ${area.name}?`, a: `Book an assessment online${org?.phone ? ` or call ${org.phone}` : ''}. We'll understand your child's needs and, together, plan supportive next steps — there's no obligation.` },
     { q: 'What ages do you support?', a: `We work with children across the early years and school age. ${therapy.audience}` },
     ...parseFaqLines(therapy.faqs),
   ];
   useSeo({
     title: fitTitle(
-      `${local} in ${inCity(area.name)} | Moonlight`,
-      `${therapy.title} in ${inCity(area.name)} | ${t('global.name')}`,
+      `${local} in ${inGurgaon(area.name)} | Moonlight`,
+      `${therapy.title} in ${inGurgaon(area.name)} | ${t('global.name')}`,
+      `${therapy.title} in ${inGurgaon(area.name)} | Moonlight`,
       `${therapy.title} in ${inCity(area.name)} | Moonlight`,
       `${therapy.title} in ${area.name} | Moonlight`,
     ),

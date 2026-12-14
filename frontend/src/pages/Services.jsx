@@ -199,7 +199,7 @@ const TherapyPage = ({ service }) => {
       {nearAreas.length > 0 && (
         <section className="section-pad loc-therapy-band" data-testid="service-near-areas">
           <div className="container">
-            <h2 className="service-near-title">{service.title} near you</h2>
+            <h2 className="service-near-title">{service.title} near you in Gurgaon</h2>
             <div className="loc-chips">
               {nearAreas.map((a) => (
                 <Link key={a.slug} className="loc-chip" to={`/locations/${a.slug}/${service.slug}`}>

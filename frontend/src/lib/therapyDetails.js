@@ -13,6 +13,7 @@ export const THERAPY_DETAILS = {
     session:
       'Sessions are play-based and led by what interests your child: toys, books, songs and everyday routines become chances to practise understanding and expressing. The therapist shows you what they are working on and suggests simple ideas to try at home between visits.',
     faqs: [
+      'Where can I find speech therapy near me in Gurgaon? | Moonlight Neurocare offers speech therapy for children at our centre in Sector 37C, Gurugram, close to Sectors 37D, 10A, 10, 9 and the Dwarka Expressway. Book an assessment and we will plan sessions at a time that suits your family.',
       'When should we ask about speech therapy? | Whenever you have a question about how your child understands or uses language. You do not need a referral; an assessment helps decide whether support would be useful now.',
       'Does speech therapy only help with talking? | No. It also covers understanding language, social communication, and other ways to communicate such as gestures, pictures and AAC.',
       'How involved are parents? | Very. You see what the therapist is doing, and you get practical ideas to use in daily routines, which is where most practice happens.',
@@ -29,6 +30,7 @@ export const THERAPY_DETAILS = {
     session:
       'An occupational therapist uses play, movement and everyday tasks to work on the skills your child needs at home and school. Our sensory gym, swings and fine-motor activities make practice feel like play, and the therapist suggests small changes to routines and spaces that make daily life easier.',
     faqs: [
+      'Where can I find occupational therapy near me in Gurgaon? | Moonlight Neurocare offers occupational therapy for children, with a sensory gym, at our centre in Sector 37C, Gurugram, close to Sectors 37D, 10A, 10, 9 and the Dwarka Expressway. Book an assessment to get started.',
       'What does an occupational therapist do for children? | They help children take part in everyday activities — self-care, play, learning and school tasks — by building skills and adapting tasks or environments.',
       'Is occupational therapy the same as sensory integration therapy? | Sensory integration is one approach some occupational therapists use. The therapist will explain which approaches suit your child after the assessment.',
       'Can occupational therapy help with handwriting? | Yes, handwriting and other fine-motor school tasks are common reasons families come to an occupational therapist.',
