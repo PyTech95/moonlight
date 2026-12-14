@@ -13,8 +13,10 @@ import {
   ShieldCheck,
   Clock,
   UserCog,
+  LogOut,
 } from 'lucide-react';
 import { useWorkspace, PortalHeading, EmptyState } from '../components/PortalLayout';
+import { useAuth } from '../lib/context';
 import { SessionList } from '../components/SessionList';
 import { ParentPayments } from './ParentPayments';
 import { api, errorText, dateLabel } from '../lib/api';
@@ -382,6 +384,18 @@ export default function Parent() {
 
 export const MorePage = () => {
   const { role } = useWorkspace();
+  const { logout } = useAuth();
+  const [signingOut, setSigningOut] = useState(false);
+  // The sidebar's Sign out is hidden in the phone menu on short screens, so it is also offered here.
+  const signOut = async () => {
+    setSigningOut(true);
+    try {
+      await logout();
+    } catch (error) {
+      toast.error(errorText(error));
+      setSigningOut(false);
+    }
+  };
   const items =
     role === 'parent'
       ? [
@@ -420,9 +434,14 @@ export const MorePage = () => {
           </Link>
         </div>
       )}
-      <Link to="/contact" className="button primary" data-testid="more-contact">
-        Contact the center <ArrowUpRight size={17} />
-      </Link>
+      <div className="action-row">
+        <Link to="/contact" className="button primary" data-testid="more-contact">
+          Contact the center <ArrowUpRight size={17} />
+        </Link>
+        <button type="button" className="button outlined" onClick={signOut} disabled={signingOut} data-testid="more-sign-out">
+          <LogOut size={17} /> {signingOut ? 'Signing out…' : 'Sign out'}
+        </button>
+      </div>
     </>
   );
 };

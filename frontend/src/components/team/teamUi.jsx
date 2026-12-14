@@ -24,6 +24,26 @@ export const fmt = (value) =>
         year: 'numeric',
       }).format(new Date(value))
     : '—';
+// A stored time (UTC ISO) as the value of a datetime-local input, in the center's time (India).
+export const toCenterInput = (value) => {
+  if (!value) return '';
+  if (!/[zZ]|[+-]\d\d:\d\d$/.test(value)) return value.slice(0, 16);
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Kolkata',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    })
+      .formatToParts(new Date(value))
+      .map((p) => [p.type, p.value]),
+  );
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+};
+
 export const fmtTime = (value) =>
   value
     ? new Intl.DateTimeFormat('en-IN', {

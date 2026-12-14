@@ -546,9 +546,9 @@ export const PAGES = [
       },
       {
         label: 'Area page (shared wording)',
-        help: 'Use {area} where the area name should appear.',
+        help: 'Use {area} where the area name should appear, or {place} for the name with “, Gurugram” added where it fits.',
         fields: [
-          f('area.title', 'Heading', 'text', 'Child development therapy in {area}, Gurugram.'),
+          f('area.title', 'Heading', 'text', 'Child development therapy in {place}.'),
           f('area.lead', 'Opening text', 'textarea', 'Families in {area} choose Moonlight Neurocare for warm, child-first therapy and home tutoring.'),
           f('area.therapies_title', 'Therapies heading', 'text', 'How we support children in {area}.'),
           f('area.home_visit_title', 'Home visit heading', 'text', 'Home tutor and therapy visits in {area}'),

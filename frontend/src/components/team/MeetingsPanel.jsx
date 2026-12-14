@@ -3,7 +3,7 @@ import { CalendarClock, Plus } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/context';
 import { TeamNotice } from './MessagesPanel';
-import { SelectField, TextField, fmt, fmtTime, useAction } from './teamUi';
+import { SelectField, TextField, fmt, fmtTime, useAction, toCenterInput } from './teamUi';
 
 const RequestForm = ({ childId, onDone }) => {
   const [form, setForm] = useState({ title: '', proposed_for: '', agenda: '' });
@@ -32,7 +32,7 @@ const RequestForm = ({ childId, onDone }) => {
       />
       <TextField
         id="meeting-when"
-        label="Proposed date & time"
+        label="Proposed date & time (India time, IST)"
         type="datetime-local"
         value={form.proposed_for}
         onChange={(v) => setForm({ ...form, proposed_for: v })}
@@ -57,7 +57,7 @@ const RequestForm = ({ childId, onDone }) => {
 const MeetingEditor = ({ meeting, onDone }) => {
   const [form, setForm] = useState({
     status: meeting.status,
-    scheduled_for: meeting.scheduled_for || meeting.proposed_for,
+    scheduled_for: toCenterInput(meeting.scheduled_for || meeting.proposed_for),
     agenda: meeting.agenda,
     minutes: meeting.minutes || '',
     review_date: meeting.review_date || '',
@@ -94,7 +94,7 @@ const MeetingEditor = ({ meeting, onDone }) => {
         />
         <TextField
           id={`meeting-scheduled-${meeting.id}`}
-          label="Scheduled for"
+          label="Scheduled for (IST)"
           type="datetime-local"
           value={form.scheduled_for}
           onChange={(v) => set('scheduled_for', v)}

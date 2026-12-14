@@ -412,3 +412,13 @@ html{scroll-behavior:smooth;scroll-padding-top:110px}body{font-size:16px;line-he
 .cms-build{font-size:12.5px;color:var(--muted);margin:-8px 0 16px}.cms-build .text-link{font-size:12.5px}
 .loc-crumbs li{display:inline-flex;align-items:center;gap:6px}
 .eyebrow>svg{display:inline-block;vertical-align:-2px;margin-right:6px}
+
+/* Portal fixes (Dec 2026): the sidebar scrolls when it is taller than the screen; drawer close button; demo persona switch; refresh error bar. */
+.sidebar{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.sidebar-close{position:absolute;top:12px;right:10px;color:var(--deep);z-index:2}
+.demo-banner .demo-persona-switch{display:flex;align-items:center;gap:5px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;background:none;border:0;padding:0;color:inherit;font-size:inherit;cursor:pointer}
+.workspace-refresh-error{margin:0 0 16px;padding:10px 14px;border-radius:6px;background:#fbeee9;color:#8a3b28;font-size:13px}
+.workspace-refresh-error .text-link{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font-size:inherit;cursor:pointer}
+.pipeline-stages{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+.dot-5{background:#7fa4b8}.dot-6{background:#5f8f6a}.dot-7{background:#b8a98f}.dot-8{background:#9aa3a0}
+@media(max-width:700px){.session-row .session-info{flex:1 1 170px;min-width:0}.session-row .attendance-actions,.session-row .session-action{flex:1 1 100%;justify-content:flex-start}}

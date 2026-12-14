@@ -4,14 +4,14 @@
 // Everything here is the default; admins edit the list in Website content → Areas.
 
 export const ZONES = [
-  { slug: 'around-sector-37c', name: 'Around our center', range: '0–5 km', blurb: 'The sectors right around our Sector 37C center, near Sector 10A and the Dwarka Expressway. Most families here reach us in a few minutes.' },
+  { slug: 'around-sector-37c', name: 'Around our center', place: 'Sector 37C and nearby sectors', range: '0–5 km', blurb: 'The sectors right around our Sector 37C center, near Sector 10A and the Dwarka Expressway. Most families here reach us in a few minutes.' },
   { slug: 'new-gurugram', name: 'New Gurugram', range: '4–8 km', blurb: 'Sectors 76–95, the fast-growing residential belt west of NH-48 towards Manesar, with many young families in newer housing societies.' },
   { slug: 'dwarka-expressway', name: 'Dwarka Expressway', range: '6–10 km', blurb: 'Sectors 104–115 along the Dwarka Expressway towards Delhi.' },
   { slug: 'old-gurugram', name: 'Old Gurugram', range: '3–9 km', blurb: 'The established sectors and colonies of old Gurugram, from Palam Vihar and Sector 4–7 to Sadar Bazar and Jacobpura.' },
   { slug: 'central-gurugram-sohna-road', name: 'Central Gurugram & Sohna Road', range: '5–10 km', blurb: 'Sectors 29–57 around Millennium City Centre, South City, Sushant Lok and the Sohna Road belt.' },
   { slug: 'dlf-golf-course-road', name: 'DLF, MG Road & Golf Course Road', range: '9–13 km', blurb: 'DLF Phases 1–5, Cyber City, MG Road, Udyog Vihar and the Golf Course Road corridor.' },
   { slug: 'golf-course-extension-spr', name: 'Golf Course Extension & SPR', range: '9–16 km', blurb: 'Sectors 58–75 along Golf Course Extension Road and the Southern Peripheral Road.' },
-  { slug: 'nearby-towns', name: 'Nearby towns within 20 km', range: '10–18 km', blurb: 'Manesar, Farrukhnagar and nearby villages, plus Delhi neighbourhoods such as Dwarka, Bijwasan and Kapashera.' },
+  { slug: 'nearby-towns', name: 'Nearby towns within 20 km', place: 'Manesar, Dwarka and nearby towns', range: '10–18 km', blurb: 'Manesar, Farrukhnagar and nearby villages, plus Delhi neighbourhoods such as Dwarka, Bijwasan and Kapashera.' },
 ];
 
 // Areas with their own page. Slugs of the original 16 pages are kept so existing links keep working.

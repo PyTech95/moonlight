@@ -11,6 +11,15 @@ import { DocumentsPanel } from './DocumentsPanel';
 import { AccessPanel, ProfilePanel, TasksPanel } from './ProfilePanel';
 import { DigestPanel } from './DigestPanel';
 
+const SCOPE_LABELS = {
+  profile: 'child profile',
+  goals: 'support goals',
+  activities: 'school activities',
+  messages: 'messages',
+  safety: 'safety information',
+  videos: 'practice videos',
+};
+
 const tabsFor = (b) =>
   [
     ['plan', 'Shared support plan', b.viewer.scopes.includes('goals')],
@@ -105,7 +114,10 @@ export const TeamSpace = ({ children }) => {
               <>
                 {' '}
                 · shared with you:{' '}
-                {bundle.viewer.scopes.filter((s) => s !== 'observations').join(', ') || 'observations only'}
+                {bundle.viewer.scopes
+                  .filter((s) => s !== 'observations')
+                  .map((s) => SCOPE_LABELS[s] || s)
+                  .join(', ') || 'observations only'}
               </>
             )}
           </div>

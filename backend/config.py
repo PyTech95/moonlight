@@ -7,7 +7,8 @@ from datetime import datetime, timezone
 from uuid import uuid4
 
 load_dotenv(Path(__file__).parent / '.env')
-client = AsyncIOMotorClient(os.environ['MONGO_URL'])
+# tz_aware: dates read back carry their UTC offset, so the app never shows a UTC time as local time.
+client = AsyncIOMotorClient(os.environ['MONGO_URL'], tz_aware=True)
 db = client[os.environ['DB_NAME']]
 WEB_ORIGIN = os.environ['WEB_ORIGIN']
 # PREVIEW_PROXY_ORIGIN is optional outside Emergent; EXTRA_ALLOWED_ORIGINS is a comma-separated list

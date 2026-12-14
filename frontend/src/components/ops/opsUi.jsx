@@ -9,6 +9,8 @@ export const rupees = (paise = 0) =>
   `₹${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: paise % 100 ? 2 : 0 }).format(
     (paise || 0) / 100,
   )}`;
+// A number typed in a money or quantity box ("1,200", "₹ 450.50"); blank counts as valid (zero).
+export const isAmount = (value) => /^\d[\d,]*(\.\d{0,2})?$|^\.\d{1,2}$|^$/.test(String(value ?? '').replace(/[₹\s]/g, ''));
 export const toPaise = (value) => Math.round(parseFloat(String(value).replace(/[,₹\s]/g, '') || '0') * 100);
 export const fromPaise = (paise) => (paise ? String(paise / 100) : '');
 
@@ -82,7 +84,11 @@ export const useLoad = (path, params) => {
 // ---------- UI ----------
 export const Modal = ({ open, onClose, title, description, wide = false, children, testid }) => (
   <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-    <DialogContent className={`ops-modal ${wide ? 'ops-modal-wide' : ''}`} data-testid={testid}>
+    <DialogContent
+      className={`ops-modal ${wide ? 'ops-modal-wide' : ''}`}
+      data-testid={testid}
+      {...(description ? {} : { 'aria-describedby': undefined })}
+    >
       <DialogHeader>
         <DialogTitle>{title}</DialogTitle>
         {description && <DialogDescription>{description}</DialogDescription>}

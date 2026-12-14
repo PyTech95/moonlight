@@ -1,4 +1,5 @@
 import secrets
+from zoneinfo import ZoneInfo
 from datetime import datetime, timezone, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -44,6 +45,18 @@ async def school_invitation(p: dict, school: dict, email: str, display_name: str
     return result
 
 
+def _still_ahead(meeting: dict) -> bool:
+    """Requested or scheduled meetings whose time has not passed (times without a zone are India time)."""
+    value = meeting.get('scheduled_for') or meeting.get('proposed_for') or ''
+    try:
+        moment = datetime.fromisoformat(value.replace('Z', '+00:00'))
+    except ValueError:
+        return True
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=ZoneInfo('Asia/Kolkata'))
+    return moment >= datetime.now(timezone.utc) - timedelta(hours=2)
+
+
 @router.get('/school/workspace', response_model=Payload)
 async def workspace(p=Depends(principal)):
     await school_principal(p)
@@ -70,6 +83,7 @@ async def workspace(p=Depends(principal)):
             'activities': [{**a, 'needs_feedback': a['id'] not in responded, 'child_name': names.get(a['child_id'], '')} for a in activities],
             'reviews': sorted([{'goal_id': g['id'], 'title': g['title'], 'child_name': names.get(g['child_id'], ''), 'review_date': g['review_date']} for g in goals], key=lambda x: x['review_date']),
             'appointments': [], 'practice_unread': 0, 'enquiries': []}
+    meetings = [m for m in meetings if _still_ahead(m)]
     for m in meetings:
         m['child_name'] = names.get(m['child_id'], '')
     if p.get('school_role') == 'coordinator':

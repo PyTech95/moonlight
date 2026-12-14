@@ -73,6 +73,13 @@ connected”, and sign-in codes go by email.
 - Google Business Profile: same name, address and phone as the website footer; website link to the home page.
 - The pages Google and AI assistants read are refreshed about a minute after each save in the admin panel, and once
   every night. Admin → Website content shows when that last happened, with a **Refresh now** button.
+- **Nginx for Google:** `sudo bash deploy/apply-nginx.sh` installs `deploy/nginx-moonlight.conf` for the site, keeping the
+  server's API port, site folder and SSL lines (backup in `/root/`, `nginx -t` before reload, old file restored on any
+  error). It sends `www.` and `http://` to `https://moonlightneurocare.com`, serves pages without a trailing-slash
+  redirect, returns a real 404 (the prerender step saves `build/404.html`), sends old-site addresses (`/about-us`,
+  old blog posts) to their new pages, marks sign-in and portal screens `noindex`, and caches scripts and images.
+- **Google reviews on the home page:** set `GOOGLE_PLACES_API_KEY` (Google Cloud → Places API (New)) and
+  `GOOGLE_PLACES_PLACE_ID` in `backend/.env`, then restart the API. Without them the section links to the Google profile.
 
 ## Updating the site later
 

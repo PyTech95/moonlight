@@ -7,6 +7,11 @@ import { useContent, Lines } from '../lib/cms';
 import { useOrganization } from '../lib/context';
 import { useSeo, siteGraph, breadcrumbLd, faqLd, SITE_URL, fitTitle } from '../lib/useSeo';
 
+// "Sector 45, Gurugram" but not "New Gurugram, Gurugram" or "Dwarka, Delhi, Gurugram".
+const inCity = (name) => (/gurugram|gurgaon|delhi/i.test(name) ? name : `${name}, Gurugram`);
+// Zones whose name is a description ("Around our center") have a place name for sentences.
+const zonePlace = (zone) => zone.place || zone.name;
+
 const EASE = [0.22, 1, 0.36, 1];
 const kmLabel = (area) => (area.home ? 'Our center' : area.km !== '' && area.km != null ? `≈ ${area.km} km from our center` : '');
 const directionsUrl = (area) =>
@@ -151,18 +156,18 @@ function Zone({ zone }) {
   const own = inZone.filter((a) => a.page);
   const listed = inZone.filter((a) => !a.page);
   const faqs = [
-    { q: `Do you support families in ${zone.name}?`, a: `Yes. Families from ${zone.name} (${inZone.slice(0, 6).map((a) => a.name).join(', ')} and nearby) visit our Sector 37C center, about ${zone.range} away, and our home tutors and therapists visit many of these areas.` },
-    { q: 'Do you offer home visits here?', a: t('area.home_visit_text', { area: zone.name }) },
+    { q: `Do you support families in ${zonePlace(zone)}?`, a: `Yes. Families from ${zonePlace(zone)} (${inZone.slice(0, 6).map((a) => a.name).join(', ')} and nearby) visit our Sector 37C center, about ${zone.range} away, and our home tutors and therapists visit many of these areas.` },
+    { q: 'Do you offer home visits here?', a: t('area.home_visit_text', { area: zonePlace(zone) }) },
     { q: 'How do we get started?', a: `Book an assessment online${org?.phone ? ` or call ${org.phone}` : ''}. The team will call you back to understand your child’s needs and plan the next step.` },
   ];
   useSeo({
     title: fitTitle(
-      `Child Therapy & Home Tutors in ${zone.name}, Gurugram | ${t('global.name')}`,
-      `Child Therapy & Home Tutors in ${zone.name} | Moonlight`,
-      `Child Therapy in ${zone.name}, Gurugram | Moonlight`,
-      `Child Therapy in ${zone.name} | Moonlight`,
+      `Child Therapy & Home Tutors in ${inCity(zonePlace(zone))} | ${t('global.name')}`,
+      `Child Therapy & Home Tutors in ${zonePlace(zone)} | Moonlight`,
+      `Child Therapy in ${inCity(zonePlace(zone))} | Moonlight`,
+      `Child Therapy in ${zonePlace(zone)} | Moonlight`,
     ),
-    description: `Speech, occupational and sensory therapy plus home tutors for families in ${zone.name}: ${inZone.slice(0, 8).map((a) => a.name).join(', ')}. ≈ ${zone.range} from our Sector 37C center.`.slice(0, 160),
+    description: `Speech, occupational and sensory therapy plus home tutors for families in ${zonePlace(zone)}: ${inZone.slice(0, 8).map((a) => a.name).join(', ')}. ≈ ${zone.range} from our Sector 37C center.`.slice(0, 160),
     path,
     jsonLd: siteGraph(content, {
       org,
@@ -180,7 +185,7 @@ function Zone({ zone }) {
             </span>
           </Reveal>
           <Reveal delay={0.05} as="h1" className="loc-h1">
-            Child therapy & home tutors in {zone.name}, Gurugram.
+            Child therapy & home tutors in {inCity(zonePlace(zone))}.
           </Reveal>
           <Reveal delay={0.1}>
             <p className="loc-lead">{zone.blurb}</p>
@@ -199,7 +204,7 @@ function Zone({ zone }) {
         <section className="section-pad">
           <div className="container">
             <Reveal>
-              <SectionHeading eyebrow="AREA PAGES" title={`Neighbourhoods in ${zone.name}`} />
+              <SectionHeading eyebrow="AREA PAGES" title={`Neighbourhoods in ${zonePlace(zone)}`} />
             </Reveal>
             <div className="loc-area-grid">
               {own.map((a, i) => (
@@ -227,7 +232,7 @@ function Zone({ zone }) {
         <section className="section-pad loc-therapy-band">
           <div className="container">
             <Reveal>
-              <SectionHeading eyebrow="ALSO SERVING" title={`Every sector in ${zone.name}`} />
+              <SectionHeading eyebrow="ALSO SERVING" title={`Every sector in ${zonePlace(zone)}`} />
             </Reveal>
             <ul className="loc-sector-list">
               {listed.map((a) => (
@@ -242,7 +247,7 @@ function Zone({ zone }) {
       <section className="section-pad">
         <div className="container">
           <Reveal>
-            <SectionHeading eyebrow="QUESTIONS FROM FAMILIES" title={`Families in ${zone.name} ask`} />
+            <SectionHeading eyebrow="QUESTIONS FROM FAMILIES" title={`Families in ${zonePlace(zone)} ask`} />
           </Reveal>
           <FAQList faqs={faqs} prefix="zone-faq" />
           <div className="loc-chips" style={{ marginTop: 28 }}>
@@ -275,11 +280,11 @@ function Area({ area }) {
   ];
   useSeo({
     title: fitTitle(
-      `Child Therapy in ${area.name}, Gurugram | ${t('global.name')}`,
-      `Child Therapy in ${area.name}, Gurugram | Moonlight`,
+      `Child Therapy in ${inCity(area.name)} | ${t('global.name')}`,
+      `Child Therapy in ${inCity(area.name)} | Moonlight`,
       `Child Therapy in ${area.name} | Moonlight`,
     ),
-    description: `Speech, occupational, ABA and sensory therapy plus home tutors for children near ${area.name}, Gurugram. ${area.blurb}`.slice(0, 160),
+    description: `Speech, occupational, ABA and sensory therapy plus home tutors for children near ${inCity(area.name)}. ${area.blurb}`.slice(0, 160),
     path,
     jsonLd: siteGraph(content, {
       org,
@@ -301,7 +306,7 @@ function Area({ area }) {
             </span>
           </Reveal>
           <Reveal delay={0.05} as="h1" className="loc-h1">
-            {t('area.title', { area: area.name })}
+            {t('area.title', { area: area.name, place: inCity(area.name) })}
           </Reveal>
           <Reveal delay={0.1}>
             <p className="loc-lead">
@@ -440,11 +445,11 @@ function TherapyArea({ area, therapy }) {
   ];
   useSeo({
     title: fitTitle(
-      `${therapy.title} in ${area.name}, Gurugram | ${t('global.name')}`,
-      `${therapy.title} in ${area.name}, Gurugram | Moonlight`,
+      `${therapy.title} in ${inCity(area.name)} | ${t('global.name')}`,
+      `${therapy.title} in ${inCity(area.name)} | Moonlight`,
       `${therapy.title} in ${area.name} | Moonlight`,
     ),
-    description: `${therapy.title} for children near ${area.name}, Gurugram, at our Sector 37C center. ${therapy.short}`.slice(0, 160),
+    description: `${therapy.title} for children near ${inCity(area.name)}, at our Sector 37C center. ${therapy.short}`.slice(0, 160),
     path,
     robots: indexable ? 'index, follow, max-image-preview:large' : 'noindex, follow',
     jsonLd: siteGraph(content, {
@@ -467,7 +472,7 @@ function TherapyArea({ area, therapy }) {
             </span>
           </Reveal>
           <Reveal delay={0.05} as="h1" className="loc-h1">
-            {therapy.title} in {area.name}, Gurugram.
+            {therapy.title} in {inCity(area.name)}.
           </Reveal>
           <Reveal delay={0.1}>
             <p className="loc-lead">{therapy.intro}</p>

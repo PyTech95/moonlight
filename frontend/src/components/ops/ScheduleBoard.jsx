@@ -419,7 +419,7 @@ const Requests = ({ week, reload }) => {
             <p className="ops-muted">“{r.reason}”</p>
           </div>
           <button className="button outlined compact"
-            onClick={() => (setOpen(r), setF({ date: r.preferred_date || '', time: r.appointment ? istTime(r.appointment.starts_at) : '', note: '' }))}
+            onClick={() => (setOpen(r), setF({ date: r.preferred_date || '', time: '', note: '' }))}
             data-testid={`request-open-${r.id}`}>
             Answer
           </button>

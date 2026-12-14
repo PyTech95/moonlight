@@ -19,6 +19,7 @@ import {
   rupees,
   toPaise,
   useLoad,
+  isAmount,
 } from '../components/ops/opsUi';
 import { opsAccess } from './AdminChildren';
 
@@ -80,7 +81,12 @@ const Composer = ({ open, onClose, childId, children, onDone }) => {
   const subtotal = lines.reduce((t, l) => t + Math.round(Number(l.qty || 0) * toPaise(l.rate)), 0);
   const disc = Math.min(toPaise(discount), subtotal);
   const taxAmt = Math.round(((subtotal - disc) * Number(tax || 0)) / 100);
+  const badNumbers = [discount, tax, due, ...lines.flatMap((l) => [l.qty, l.rate])].some((v) => !isAmount(v));
   const submit = async (issue) => {
+    if (badNumbers) {
+      toast.error('Please use numbers only for quantity, rate, discount, tax and due days.');
+      return;
+    }
     setBusy(true);
     try {
       const { data } = await api.post('/billing/invoices', {

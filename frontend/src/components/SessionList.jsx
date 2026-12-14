@@ -7,6 +7,9 @@ import { api, errorText, dateLabel, timeLabel } from '../lib/api';
 import { useWorkspace, EmptyState } from './PortalLayout';
 import { toast } from 'sonner';
 
+// Attendance can be recorded from 30 minutes before the session starts (the API enforces the same rule).
+export const attendanceOpen = (session) => new Date(session.starts_at) - Date.now() < 30 * 60000;
+
 export const SessionList = ({ sessions, compact = false }) => {
   const { role, refresh, data } = useWorkspace();
   const [selected, setSelected] = useState(null),
@@ -105,13 +108,13 @@ export const SessionList = ({ sessions, compact = false }) => {
                 {role === 'staff' && (
                   <div className="attendance-actions">
                     <span className="small" data-testid={`attendance-state-${session.id}`}>
-                      {session.attendance}
+                      {attendanceOpen(session) ? session.attendance : 'Opens 30 min before'}
                     </span>
                     <button
                       title="Confirm present"
                       aria-label={`Confirm ${session.child_name} present`}
                       data-testid={`mark-present-${session.id}`}
-                      disabled={busy || session.attendance === 'Present'}
+                      disabled={busy || session.attendance === 'Present' || !attendanceOpen(session)}
                       onClick={() => mark(session, 'Present')}
                       className="icon-button attendance-present"
                     >
@@ -121,7 +124,7 @@ export const SessionList = ({ sessions, compact = false }) => {
                       title="Mark absent"
                       aria-label={`Mark ${session.child_name} absent`}
                       data-testid={`mark-absent-${session.id}`}
-                      disabled={busy || session.attendance === 'Absent'}
+                      disabled={busy || session.attendance === 'Absent' || !attendanceOpen(session)}
                       onClick={() => mark(session, 'Absent')}
                       className="icon-button"
                     >

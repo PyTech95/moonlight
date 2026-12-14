@@ -136,6 +136,7 @@ export const PortalLayout = () => {
     data: createEmptyWorkspace(),
     error: '',
     busy: true,
+    loaded: false,
   }));
 
   const requestId = useRef(0);
@@ -162,6 +163,7 @@ export const PortalLayout = () => {
       data: previous.scope === scope ? previous.data : createEmptyWorkspace(),
       error: '',
       busy: true,
+      loaded: previous.scope === scope && previous.loaded,
     }));
 
     try {
@@ -176,6 +178,7 @@ export const PortalLayout = () => {
         data: normalizeWorkspace(response.data),
         error: '',
         busy: false,
+        loaded: true,
       });
     } catch (error) {
       if (currentRequest !== requestId.current || activeScope.current !== scope) {
@@ -187,6 +190,7 @@ export const PortalLayout = () => {
         data: previous.scope === scope ? previous.data : createEmptyWorkspace(),
         error: errorText(error) || 'Please try again.',
         busy: false,
+        loaded: previous.scope === scope && previous.loaded,
       }));
     }
   }, [allowed, loading, role, scope]);
@@ -202,6 +206,7 @@ export const PortalLayout = () => {
         data: createEmptyWorkspace(),
         error: '',
         busy: false,
+        loaded: false,
       });
     }
 
@@ -270,8 +275,12 @@ export const PortalLayout = () => {
   }
 
   const data = workspace.scope === scope ? workspace.data : createEmptyWorkspace();
-  const busy = workspace.scope !== scope || workspace.busy;
+  // After the first load, refreshes (e.g. after a save) keep the page on screen instead of the loading screen,
+  // so forms keep their scroll position and any message they show.
+  const loaded = workspace.scope === scope && workspace.loaded;
+  const busy = workspace.scope !== scope || (workspace.busy && !loaded);
   const error = workspace.scope === scope ? workspace.error : '';
+  const openCount = (data.enquiries || []).filter((e) => !['Closed', 'Enrolled', 'Waitlisted'].includes(e.stage)).length;
 
   // Reception and finance accounts use the staff workspace with a front-desk menu.
   const STAFF_MENU = {
@@ -317,6 +326,17 @@ export const PortalLayout = () => {
     <WorkspaceContext.Provider value={{ data, refresh, role, user }}>
       <div className="portal-shell">
         <aside id="workspace-sidebar" className={`sidebar ${mobile ? 'sidebar-open' : ''}`}>
+          {mobile && (
+            <button
+              type="button"
+              className="icon-button sidebar-close"
+              aria-label="Close menu"
+              onClick={() => setMobile(false)}
+              data-testid="sidebar-close"
+            >
+              <X size={20} />
+            </button>
+          )}
           <Brand />
 
           <span className="workspace-label">
@@ -331,13 +351,11 @@ export const PortalLayout = () => {
 
           <nav aria-label="Workspace navigation">
             {items.map(([to, label, Icon]) => (
-              <NavLink to={`/portal/${role}/${to}`} key={to} data-testid={`sidebar-${to}`}>
+              <NavLink to={`/portal/${role}/${to}`} key={to} data-testid={`sidebar-${to}`} onClick={() => setMobile(false)}>
                 <Icon size={19} />
                 {label}
 
-                {to === 'enquiries' && data.enquiries.length > 0 && (
-                  <span className="nav-count">{data.enquiries.length}</span>
-                )}
+                {to === 'enquiries' && openCount > 0 && <span className="nav-count">{openCount}</span>}
 
                 {role === 'parent' && to === 'practice' && data.practice_unread > 0 && (
                   <span className="nav-count" data-testid="practice-nav-unread-count">
@@ -438,10 +456,10 @@ export const PortalLayout = () => {
                 <span>· Do not upload real child information. No live care, payments or external alerts.</span>
               </span>
 
-              <Link to="/login" data-testid="change-demo-persona">
+              <button type="button" className="demo-persona-switch" onClick={signOut} data-testid="change-demo-persona">
                 Change demo persona
                 <ArrowUpRight size={14} />
-              </Link>
+              </button>
             </div>
           )}
 
@@ -450,7 +468,7 @@ export const PortalLayout = () => {
               <div className="loading-screen" role="status" data-testid="workspace-loading">
                 Getting your day ready…
               </div>
-            ) : error ? (
+            ) : error && !loaded ? (
               <div className="error-state" role="alert" data-testid="workspace-error">
                 <h2>We couldn’t load your workspace.</h2>
                 <p>{error}</p>
@@ -459,7 +477,17 @@ export const PortalLayout = () => {
                 </button>
               </div>
             ) : (
-              <Outlet />
+              <>
+                {error && (
+                  <div className="workspace-refresh-error" role="alert" data-testid="workspace-refresh-error">
+                    Couldn’t refresh: {error}{' '}
+                    <button type="button" className="text-link" onClick={refresh}>
+                      Try again
+                    </button>
+                  </div>
+                )}
+                <Outlet />
+              </>
             )}
           </main>
 

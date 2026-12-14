@@ -100,8 +100,8 @@ async def seed_school(org_id):
         'precautions': 'Do not withhold the activity if no choice is made — model one and move on.', 'precautions_reviewed_by': 'Demo care professional',
         'media_video_id': '', 'status': 'published', 'author_name': 'Demo care professional', 'author_label': 'Therapist', 'created_at': now(), 'version': 1, 'synthetic': True}}, upsert=True)
     await db.team_meetings.update_one({'org_id': org_id, 'id': 'demo-meeting'}, {'$setOnInsert': {
-        'id': 'demo-meeting', 'org_id': org_id, 'child_id': 'demo-aarav', 'title': 'Term check-in: classroom choices', 'proposed_for': later(6)[:16],
-        'agenda': '1. What is working at school\n2. Home routines\n3. Next review date', 'status': 'scheduled', 'scheduled_for': later(6)[:16], 'minutes': '', 'actions': [],
+        'id': 'demo-meeting', 'org_id': org_id, 'child_id': 'demo-aarav', 'title': 'Term check-in: classroom choices', 'proposed_for': later(6),
+        'agenda': '1. What is working at school\n2. Home routines\n3. Next review date', 'status': 'scheduled', 'scheduled_for': later(6), 'minutes': '', 'actions': [],
         'review_date': '', 'author_id': f'{org_id}-staff', 'author_name': 'Demo care professional', 'author_label': 'Therapist', 'author_kind': 'therapist', 'school_id': '',
         'created_at': now(), 'attendees': [], 'version': 1, 'history': [], 'synthetic': True}}, upsert=True)
     await seed_classes(org_id)

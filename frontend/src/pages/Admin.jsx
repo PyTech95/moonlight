@@ -37,6 +37,9 @@ export const STAGES = [
   'Waitlisted',
   'Closed',
 ];
+// Enquiries still waiting on the center (not enrolled, closed or parked on the waitlist).
+export const openEnquiries = (enquiries) => (enquiries || []).filter((e) => !['Closed', 'Enrolled', 'Waitlisted'].includes(e.stage));
+
 export default function Admin() {
   const { view = 'overview' } = useParams(),
     { data, refresh } = useWorkspace(),
@@ -219,7 +222,7 @@ export default function Admin() {
           [
             ClipboardList,
             'Open enquiries',
-            data.enquiries.filter((e) => !['Closed', 'Enrolled'].includes(e.stage)).length,
+            openEnquiries(data.enquiries).length,
             'Awaiting the next conversation',
             'enquiries',
           ],
@@ -260,7 +263,7 @@ export default function Admin() {
             <div>
               <strong>Enquiry follow-ups</strong>
               <p>
-                {data.enquiries.length} request{data.enquiries.length === 1 ? '' : 's'} to follow up
+                {openEnquiries(data.enquiries).length} request{openEnquiries(data.enquiries).length === 1 ? '' : 's'} to follow up
               </p>
             </div>
             <ChevronRight size={16} />
@@ -292,7 +295,7 @@ export default function Admin() {
           </Link>
         </div>
         <div className="pipeline-stages">
-          {['New', 'Contacted', 'Assessment Requested', 'Assessed', 'Enrolled'].map((stage, i) => (
+          {STAGES.map((stage, i) => (
             <div key={stage} data-testid={`pipeline-${i}`}>
               <span className={`pipeline-dot dot-${i}`} />
               <strong>{data.enquiries.filter((e) => e.stage === stage).length}</strong>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { CalendarDays, Users, ClipboardCheck, ArrowUpRight, BookOpen, ShieldCheck } from 'lucide-react';
 import { useWorkspace, PortalHeading, EmptyState } from '../components/PortalLayout';
-import { SessionList } from '../components/SessionList';
+import { SessionList, attendanceOpen } from '../components/SessionList';
 import { MorePage } from './Parent';
 import { dateLabel } from '../lib/api';
 import { StaffPracticePage } from '../components/practice/StaffPractice';
@@ -124,7 +124,7 @@ export default function Staff() {
         <div className="stat-card" data-testid="staff-stat-attendance">
           <ClipboardCheck />
           <span>Attendance to record</span>
-          <strong>{today.filter((a) => a.attendance === 'Not recorded').length}</strong>
+          <strong>{today.filter((a) => a.attendance === 'Not recorded' && attendanceOpen(a)).length}</strong>
           <small>Session records, not premises visits</small>
         </div>
       </div>

@@ -1,4 +1,6 @@
+from datetime import datetime, timedelta, timezone
 from typing import Literal
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import Field
@@ -85,6 +87,24 @@ class MessageInput(Input):
     body: str = Field(min_length=1, max_length=2000)
     recipients_confirmed: bool
     attachment_ids: list[str] = Field(default_factory=list, max_length=3)
+
+
+CENTER_TZ = ZoneInfo('Asia/Kolkata')
+
+
+def center_time(value: str, future: bool) -> str:
+    """A meeting time from a form: a time without a zone is the center's (India) time. Stored as UTC ISO."""
+    if not value:
+        return ''
+    try:
+        moment = datetime.fromisoformat(value.strip().replace('Z', '+00:00'))
+    except ValueError:
+        raise HTTPException(422, 'Please choose a valid date and time.')
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=CENTER_TZ)
+    if future and moment < datetime.now(timezone.utc) - timedelta(minutes=5):
+        raise HTTPException(422, 'Please choose a date and time in the future.')
+    return moment.astimezone(timezone.utc).isoformat()
 
 
 class MeetingInput(Input):
@@ -443,7 +463,9 @@ async def request_meeting(child_id: str, data: MeetingInput, p=Depends(principal
     ctx = await ctx_for(p, child_id, 'team:message')
     await require_scope(p, ctx, 'messages')
     recipients = await team_members(p['org_id'], ctx['child'])
-    record = {'id': uid(), 'org_id': p['org_id'], 'child_id': child_id, **data.model_dump(), 'status': 'requested', 'scheduled_for': '',
+    values = data.model_dump()
+    values['proposed_for'] = center_time(values['proposed_for'], future=True)
+    record = {'id': uid(), 'org_id': p['org_id'], 'child_id': child_id, **values, 'status': 'requested', 'scheduled_for': '',
               'minutes': '', 'actions': [], 'review_date': '', **author(p, ctx), 'attendees': recipients, 'version': 1, 'history': []}
     await db.team_meetings.insert_one(record.copy())
     await alert_team(p, ctx, recipients, 'meeting request', record['id'])
@@ -463,6 +485,14 @@ async def update_meeting(meeting_id: str, data: MeetingUpdate, p=Depends(princip
         raise HTTPException(403, 'Only the requester or the care team can update this meeting.')
     values = data.model_dump(exclude={'version'})
     values['actions'] = [{**a, 'id': a['id'] or uid()} for a in values['actions']]
+    # A newly scheduled time must be ahead; an unchanged one (or a completed meeting) may be in the past.
+    values['scheduled_for'] = center_time(values['scheduled_for'], future=False)
+    try:
+        before = center_time(meeting.get('scheduled_for') or '', future=False)
+    except HTTPException:
+        before = ''
+    if values['scheduled_for'] and values['scheduled_for'] != before and data.status == 'scheduled':
+        center_time(values['scheduled_for'], future=True)
     result = await db.team_meetings.update_one({'org_id': p['org_id'], 'id': meeting_id, 'version': data.version},
                                                {'$set': {**values, 'updated_at': now()}, '$inc': {'version': 1},
                                                 '$push': {'history': {'at': now(), 'by_name': p['display_name'], 'status': data.status}}})
