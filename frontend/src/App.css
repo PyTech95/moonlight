@@ -437,3 +437,7 @@ html{scroll-behavior:smooth;scroll-padding-top:110px}body{font-size:16px;line-he
 @media(max-width:860px){.focus-grid{grid-template-columns:1fr}.focus-choose .check-list{grid-template-columns:1fr}}
 /* Small primary buttons in the portal (e.g. "Enrol child") keep white text; the portal’s muted ".small" text colour must not apply to them. */
 .portal-shell .button.primary.small{color:#fff!important}
+/* Tick boxes inside a form field (e.g. "Support needed" in Add a child) sit on the same line as their label. */
+.field .tm-check{display:flex;align-items:flex-start;gap:10px;font-size:13px;font-weight:400;line-height:1.5;margin:6px 0;color:var(--ink)}
+.field .tm-check input{width:16px;min-width:16px;height:16px;min-height:0;margin:3px 0 0;padding:0;flex:0 0 16px}
+.field .tm-check span{color:var(--ink)}
