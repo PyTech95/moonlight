@@ -282,7 +282,7 @@ async def add_guardian(child_id: str, data: GuardianInput, p=Depends(principal))
     invitation = await create_invitation(p, email, data.display_name, 'guardian', [child_id], 168, phone)
     return {'linked': False, 'invitation': invitation,
             'message': 'Invitation sent. The parent sets a password from the email link (valid 7 days).' if invitation['delivery_status'] != 'not_configured'
-            else 'Invitation created, but email is not set up yet: add the Gmail app password in Settings so it can be sent.'}
+            else 'Invitation created. Email is not set up yet, so copy the invitation link and send it to the parent on WhatsApp (or add the Gmail app password in Settings and it is emailed automatically).'}
 
 
 @router.patch('/admin/children/{child_id}/guardians/{user_id}', response_model=Payload)

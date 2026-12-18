@@ -7,6 +7,7 @@ from config import db, Input, Payload, uid, IS_DEMO
 from security import principal, ScopedRepo, authorize, audit
 from storage import put_object, APP_NAME
 from emailer import send_email
+from jobs import requeue_unsent
 from whatsapp import send_whatsapp_template
 from vault import encrypt_secret
 import cms
@@ -91,7 +92,11 @@ async def update_notifications(data: NotifyInput, p=Depends(principal)):
         changes['smtp_app_password'] = encrypt_secret(pw)
     await db.settings.update_one({'org_id': p['org_id']}, {'$set': changes, '$inc': {'version': 1}})
     await audit(p, 'settings:update', 'notifications')
-    return await _return_settings(p['org_id'])
+    result = await _return_settings(p['org_id'])
+    if result.get('smtp_password_set'):
+        # Invitations and notices created while email was not set up go out now.
+        result['requeued'] = await requeue_unsent(p['org_id'])
+    return result
 
 
 @router.post('/admin/notifications/test', response_model=Payload)

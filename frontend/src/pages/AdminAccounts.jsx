@@ -3,7 +3,7 @@ import { KeyRound, ShieldCheck, Trash2, UserPlus } from 'lucide-react';
 import { api, errorText } from '../lib/api';
 import { PortalHeading, useWorkspace } from '../components/PortalLayout';
 import { Check, SelectField, TextField, fmtTime, useAction } from '../components/team/teamUi';
-import { InviteLink } from './SchoolTeam';
+import { InviteLink, InviteShare } from './SchoolTeam';
 
 const PROFILES = [
   ['guardian', 'Parent / guardian'],
@@ -23,13 +23,18 @@ const PURPOSES = [
 const InviteForm = ({ children, reload }) => {
   const [f, setF] = useState({ email: '', display_name: '', access_profile: 'guardian', child_ids: [] }),
     [token, setToken] = useState(''),
+    [sent, setSent] = useState(null),
     { busy, run } = useAction();
-  const needsChild = ['guardian', 'clinical'].includes(f.access_profile);
+  const needsChild = f.access_profile === 'guardian';
+  const showChildren = ['guardian', 'clinical'].includes(f.access_profile);
   const submit = async (e) => {
     e.preventDefault();
-    const r = await run('i', () => api.post('/admin/invitations', f), 'Invitation created.');
+    const r = await run('i', () => api.post('/admin/invitations', f), (res) =>
+      res.data.delivery_status === 'not_configured' ? 'Invitation created. Copy the link below and send it.' : 'Invitation emailed.',
+    );
     if (r) {
-      setToken(r.data.demo_invitation_token || '');
+      setSent(r.data);
+      setToken(r.data.invitation_link ? '' : r.data.demo_invitation_token || '');
       setF({ ...f, email: '', display_name: '', child_ids: [] });
       reload();
     }
@@ -64,7 +69,12 @@ const InviteForm = ({ children, reload }) => {
         onChange={(v) => setF({ ...f, access_profile: v })}
         options={PROFILES}
       />
-      {needsChild && (
+      {f.access_profile === 'clinical' && (
+        <p className="tm-hint">
+          Therapist: tick the children they work with now, or none. You can link children later from each child’s record.
+        </p>
+      )}
+      {showChildren && (
         <div className="tm-scopes">
           {children.map((c) => (
             <Check
@@ -89,6 +99,7 @@ const InviteForm = ({ children, reload }) => {
         Create single-use invitation
       </button>
       <InviteLink token={token} />
+      <InviteShare invitation={sent} />
     </form>
   );
 };

@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import re
 from datetime import datetime, timezone, timedelta
 
 from pymongo import ReturnDocument
@@ -27,6 +28,24 @@ async def enqueue_email(org_id: str, to_email: str, subject: str, body: str, ded
     except Exception:
         return await db.notification_jobs.find_one({'org_id': org_id, 'dedupe_key': dedupe_key}, {'_id': 0})
     return record
+
+
+async def email_ready(org_id: str) -> bool:
+    """True when Settings has a sender Gmail and its app password, so emails can actually leave the site."""
+    s = await db.settings.find_one({'org_id': org_id}, {'_id': 0, 'smtp_username': 1, 'smtp_app_password': 1}) or {}
+    return bool(s.get('smtp_username') and s.get('smtp_app_password'))
+
+
+async def requeue_unsent(org_id: str, days: int = 3) -> int:
+    """After Gmail is set up, send the emails held back in the last few days (invitations, notices).
+    Sign-in codes and password-reset links are skipped: they expire within minutes or an hour."""
+    since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    result = await db.notification_jobs.update_many(
+        {'org_id': org_id, 'status': 'not_configured', 'created_at': {'$gte': since},
+         'dedupe_key': {'$not': re.compile(r'^(otp|password-reset):')}},
+        {'$set': {'status': 'pending', 'attempts': 0, 'next_attempt_at': datetime.now(timezone.utc),
+                  'updated_at': now(), 'last_error': ''}})
+    return result.modified_count
 
 
 async def process_email_job(job: dict):

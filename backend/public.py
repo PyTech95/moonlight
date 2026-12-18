@@ -166,6 +166,10 @@ async def _notify_new_enquiry(org_id, record, data):
             job, status = {}, 'Failed'
         await db.enquiries.update_one({'org_id': org_id, 'id': record['id']},
                                       {'$set': {'notification.status': status, 'notification.job_id': job.get('id', '')}})
+    else:
+        # Shown on the enquiry in Admin so it is clear why no email arrived.
+        reason = 'Email alerts off in Settings' if (s.get('smtp_username') and s.get('smtp_app_password')) else 'Email not set up in Settings'
+        await db.enquiries.update_one({'org_id': org_id, 'id': record['id']}, {'$set': {'notification.status': reason}})
     if s.get('wa_enabled') and s.get('wa_phone_number_id') and s.get('wa_access_token') and s.get('wa_template_name') and s.get('wa_recipient'):
         try:
             await send_whatsapp_template(s, [data.guardian_name, data.phone, data.service])

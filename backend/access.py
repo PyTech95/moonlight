@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import EmailStr, Field
 
 from config import APP_MODE, WEB_ORIGIN, Input, Payload, db, now, uid
-from jobs import enqueue_email
+from jobs import email_ready, enqueue_email
 from center import normalize_phone
 from security import ScopedRepo, audit, authorize, digest, principal
 
@@ -46,9 +46,12 @@ async def create_invitation(p: dict, email: str, display_name: str, access_profi
         raise HTTPException(409, 'An active account already uses this email.')
     child_ids = list(dict.fromkeys(child_ids))
     if access_profile in {'guardian', 'clinical'}:
+        # A parent needs their child; a therapist can be invited first and linked to children later.
+        if access_profile == 'guardian' and not child_ids:
+            raise HTTPException(422, 'Select at least one child for a parent invitation.')
         found = await db.children.find({'org_id': p['org_id'], 'id': {'$in': child_ids}}, {'_id': 0, 'id': 1}).to_list(100)
-        if len(found) != len(child_ids) or not child_ids:
-            raise HTTPException(422, 'Select at least one valid child for guardian or clinical access.')
+        if len(found) != len(child_ids):
+            raise HTTPException(422, 'One of the selected children was not found. Reload the page and try again.')
     else:
         child_ids = []
     await db.invitations.update_many({'org_id': p['org_id'], 'email': email, 'used_at': {'$exists': False}}, {'$set': {'cancelled_at': now()}})
@@ -66,7 +69,10 @@ async def create_invitation(p: dict, email: str, display_name: str, access_profi
                               f'invitation:{record["id"]}')
     await audit(p, 'accounts:invite', record['id'])
     result = {key: record[key] for key in ['id', 'email', 'display_name', 'role', 'access_profile', 'child_ids', 'created_at', 'expires_at', 'phone']}
-    result['delivery_status'] = job['status']
+    # 'not_configured' when Settings has no sender Gmail yet: the email waits and goes out once it is set up.
+    result['delivery_status'] = job['status'] if await email_ready(p['org_id']) else 'not_configured'
+    # The admin can also send the link by WhatsApp; it works once, for the invited email only.
+    result['invitation_link'] = link
     if APP_MODE == 'demo':
         result['demo_invitation_token'] = raw
     return result

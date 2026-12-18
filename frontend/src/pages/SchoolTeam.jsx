@@ -26,6 +26,42 @@ export const InviteLink = ({ token }) => {
   );
 };
 
+/** After an invitation: the single-use link, to copy or send on WhatsApp (needed when email is not set up). */
+export const InviteShare = ({ invitation }) => {
+  if (!invitation?.invitation_link) return null;
+  const link = invitation.invitation_link;
+  const emailed = invitation.delivery_status !== 'not_configured';
+  const whatsapp = `https://wa.me/?text=${encodeURIComponent(
+    `Hello ${invitation.display_name}, please open this link to set your password for the Moonlight Neurocare portal and app (works once): ${link}`,
+  )}`;
+  return (
+    <div className="tm-notice" data-testid="invite-share">
+      <span>
+        {emailed
+          ? `Emailed to ${invitation.email}. You can also send the link yourself:`
+          : `Email is not set up yet (Settings → Email sending), so nothing was emailed. Send this link to ${invitation.email} yourself:`}
+      </span>
+      <code>{link}</code>
+      <div className="tm-row">
+        <button
+          type="button"
+          className="text-link"
+          onClick={() => {
+            navigator.clipboard?.writeText(link);
+            toast.success('Link copied.');
+          }}
+          data-testid="invite-share-copy"
+        >
+          <Copy size={14} /> Copy link
+        </button>
+        <a className="text-link" href={whatsapp} target="_blank" rel="noreferrer" data-testid="invite-share-whatsapp">
+          Send on WhatsApp
+        </a>
+      </div>
+    </div>
+  );
+};
+
 export const SchoolTeam = ({ data, refresh }) => {
   const [invite, setInvite] = useState({ email: '', display_name: '' }),
     [token, setToken] = useState('');

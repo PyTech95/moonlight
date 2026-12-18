@@ -18,6 +18,7 @@ import {
 import { toast } from 'sonner';
 import { api, errorText, dateLabel } from '../lib/api';
 import { PortalHeading, useWorkspace } from '../components/PortalLayout';
+import { InviteShare } from './SchoolTeam';
 import { Check, TextField, useAction } from '../components/team/teamUi';
 import { Modal, Tabs, useLoad, rupees, niceTime, niceDate, Field } from '../components/ops/opsUi';
 
@@ -176,12 +177,14 @@ const ChildForm = ({ open, onClose, initial, onSaved, services }) => {
 const ParentAccess = ({ child, reload, allowed }) => {
   const [f, setF] = useState({ email: '', display_name: '', phone: '' }),
     [edit, setEdit] = useState(null),
+    [sent, setSent] = useState(null),
     { busy, run } = useAction();
   const primary = child.contacts?.find((c) => c.primary) || child.contacts?.[0];
   const invite = async (e) => {
     e.preventDefault();
     const r = await run('invite', () => api.post(`/admin/children/${child.id}/guardians`, f), (res) => res.data.message);
     if (r) {
+      setSent(r.data?.invitation || null);
       setF({ email: '', display_name: '', phone: '' });
       reload();
     }
@@ -253,6 +256,7 @@ const ParentAccess = ({ child, reload, allowed }) => {
           <small className="tm-hint">
             If the email already has a parent account, the child is added to it straight away. Otherwise the parent gets an email link to set a password.
           </small>
+          <InviteShare invitation={sent} />
         </form>
       )}
       <Modal open={!!edit} onClose={() => setEdit(null)} title="Parent details">

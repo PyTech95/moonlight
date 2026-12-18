@@ -94,7 +94,11 @@ export const AdminSettings = () => {
       }));
       setPw('');
       reload();
-      toast.success('Email alert settings saved.');
+      toast.success(
+        data.requeued
+          ? `Email settings saved. ${data.requeued} waiting email${data.requeued > 1 ? 's are' : ' is'} being sent now.`
+          : 'Email settings saved.',
+      );
     } catch (e) {
       setError(errorText(e));
       toast.error(errorText(e));
@@ -255,21 +259,22 @@ export const AdminSettings = () => {
             <div className="settings-heading">
               <h2>
                 <BellRing size={18} style={{ verticalAlign: '-3px', marginRight: '7px' }} />
-                New enquiry email alerts
+                Email sending (Gmail)
               </h2>
               <span
                 className={`status ${form.smtp_password_set && form.notify_enabled ? 'sage' : 'yellow'}`}
                 data-testid="notify-status"
               >
-                {form.smtp_password_set ? (form.notify_enabled ? 'On' : 'Saved · off') : 'Not configured'}
+                {form.smtp_password_set ? (form.notify_enabled ? 'On' : 'Sending on · enquiry alerts off') : 'Not set up · no emails are sent'}
               </span>
             </div>
             <div className="review-panel">
               <ShieldCheck size={22} />
               <p>
-                Get an email the moment a family submits an assessment enquiry. Use a Gmail account with a 16-character{' '}
-                <strong>App Password</strong> (Google Account → Security → 2-Step Verification → App passwords). Your
-                normal Gmail password will not work.
+                This Gmail sends every email from the site: new enquiry and booking alerts to the center, invitations to
+                therapists and parents, sign-in codes and password-reset links. Until it is saved here, none of these
+                emails are sent. Use a Gmail account with a 16-character <strong>App Password</strong> (Google Account →
+                Security → 2-Step Verification → App passwords). Your normal Gmail password will not work.
               </p>
             </div>
             <label className="checkbox-row" data-testid="notify-enabled">
@@ -278,7 +283,7 @@ export const AdminSettings = () => {
                 checked={!!form.notify_enabled}
                 onChange={(e) => setForm({ ...form, notify_enabled: e.target.checked })}
               />{' '}
-              Email me when a new enquiry arrives
+              Email the center inbox when a new enquiry or booking arrives
             </label>
             <div className="field">
               <label htmlFor="notify-email">Send alerts to (center inbox)</label>
@@ -321,7 +326,7 @@ export const AdminSettings = () => {
             <div className="notify-actions">
               <Button type="submit" disabled={nbusy === 'save'} className="button primary" data-testid="save-notify">
                 <Save size={16} />
-                {nbusy === 'save' ? 'Saving…' : 'Save alert settings'}
+                {nbusy === 'save' ? 'Saving…' : 'Save email settings'}
               </Button>
               <button
                 type="button"
